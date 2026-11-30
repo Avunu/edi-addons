@@ -28,6 +28,7 @@ allowed_scopes = [
   "import_from_email",
   "import_preview",
   "import_via_xberg",
+  "llamaindex_document_import",
   "main",
   "release",
   "tests",

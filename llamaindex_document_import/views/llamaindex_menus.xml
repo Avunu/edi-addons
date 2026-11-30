@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <menuitem
+        id="menu_root"
+        name="Document Import"
+        web_icon="llamaindex_document_import,static/description/icon.png"
+        groups="group_user"
+        sequence="60"
+    />
+    <menuitem
+        id="menu_documents"
+        name="Documents"
+        parent="menu_root"
+        action="llamaindex_document_action"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_configuration"
+        name="Configuration"
+        parent="menu_root"
+        groups="group_manager"
+        sequence="90"
+    />
+    <menuitem
+        id="menu_settings"
+        name="Settings"
+        parent="menu_configuration"
+        action="res_config_settings_action"
+        groups="base.group_system"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_rules"
+        name="Rules"
+        parent="menu_configuration"
+        action="llamaindex_rule_action"
+        sequence="20"
+    />
+    <menuitem
+        id="menu_entity_matches"
+        name="Entity Matches"
+        parent="menu_configuration"
+        action="llamaindex_entity_match_action"
+        sequence="30"
+    />
+</odoo>

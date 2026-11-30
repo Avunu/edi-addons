@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<templates>
+    <t
+        t-name="llamaindex_document_import.UploadListView.Buttons"
+        t-inherit="web.ListView.Buttons"
+        t-inherit-mode="primary"
+    >
+        <xpath expr="//div[hasclass('o_list_buttons')]" position="inside">
+            <FileUploader
+                multiUpload="true"
+                onUploaded.bind="onFileUploaded"
+                onUploadComplete.bind="onUploadComplete"
+            >
+                <t t-set-slot="toggler">
+                    <button
+                        type="button"
+                        class="btn btn-primary o_llamaindex_upload"
+                        data-hotkey="shift+i"
+                    >Upload</button>
+                </t>
+            </FileUploader>
+        </xpath>
+    </t>
+</templates>

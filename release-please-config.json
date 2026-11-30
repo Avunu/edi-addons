@@ -145,6 +145,16 @@
         "import_via_xberg/i18n_extra",
         "import_via_xberg/static/description"
       ]
+    },
+    "llamaindex_document_import": {
+      "component": "llamaindex_document_import-18.0",
+      "exclude-paths": [
+        "llamaindex_document_import/tests",
+        "llamaindex_document_import/readme",
+        "llamaindex_document_import/i18n",
+        "llamaindex_document_import/i18n_extra",
+        "llamaindex_document_import/static/description"
+      ]
     }
   }
 }

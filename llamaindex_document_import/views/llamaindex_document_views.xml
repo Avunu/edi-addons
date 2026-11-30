@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="llamaindex_document_view_list" model="ir.ui.view">
+        <field name="model">llamaindex.document</field>
+        <field name="arch" type="xml">
+            <list
+                js_class="llamaindex_document_upload_list"
+                decoration-danger="state == 'failed'"
+                decoration-warning="state == 'needs_review'"
+                decoration-muted="state == 'ignored'"
+            >
+                <field name="name" />
+                <field name="create_date" string="Received" />
+                <field name="source" optional="hide" />
+                <field name="email_from" />
+                <field name="original_sender_email" optional="hide" />
+                <field name="email_subject" />
+                <field name="attachment_id" />
+                <field name="rule_id" />
+                <field name="res_reference" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'completed'"
+                    decoration-warning="state == 'needs_review'"
+                    decoration-danger="state == 'failed'"
+                    decoration-info="state in ('queued', 'classifying', 'extracting', 'resolving')"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="llamaindex_document_view_form" model="ir.ui.view">
+        <field name="model">llamaindex.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_retry"
+                        type="object"
+                        string="Retry"
+                        class="btn-primary"
+                        invisible="state not in ('failed', 'needs_review') or res_reference"
+                    />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="queued,classifying,extracting,resolving,completed"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_open_record"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-file-text-o"
+                            invisible="not res_reference"
+                        >
+                            <span>Created Record</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Received">
+                            <field name="attachment_id" />
+                            <field name="source" />
+                            <field
+                                name="uploaded_by_id"
+                                invisible="source != 'upload'"
+                            />
+                            <field name="email_from" invisible="source != 'email'" />
+                            <field
+                                name="original_sender_email"
+                                invisible="not original_sender_email"
+                            />
+                            <field name="reply_to" invisible="not reply_to" />
+                            <field name="email_subject" />
+                            <field
+                                name="source_message_id"
+                                invisible="source != 'email'"
+                            />
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                        </group>
+                        <group string="Result">
+                            <field name="rule_id" />
+                            <field name="classification_confidence" />
+                            <field name="res_reference" />
+                            <field name="retry_count" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Review" name="review">
+                            <field
+                                name="resolution_notes"
+                                placeholder="Nothing to review."
+                            />
+                            <separator string="Why this rule" />
+                            <field name="classification_reasoning" />
+                        </page>
+                        <page
+                            string="Technical"
+                            name="technical"
+                            groups="llamaindex_document_import.group_manager"
+                        >
+                            <group>
+                                <field name="error_traceback" />
+                                <field name="raw_extracted_json" />
+                                <field name="content_hash" />
+                                <field name="llama_file_id" />
+                                <field name="classify_job_id" />
+                                <field name="extract_job_id" />
+                                <field name="remote_job_started_at" />
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="llamaindex_document_view_search" model="ir.ui.view">
+        <field name="model">llamaindex.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field
+                    name="email_from"
+                    filter_domain="['|', ('email_from', 'ilike', self), ('original_sender_email', 'ilike', self)]"
+                />
+                <field name="email_subject" />
+                <field name="rule_id" />
+                <filter
+                    name="to_review"
+                    string="To Review"
+                    domain="[('state', 'in', ('needs_review', 'failed'))]"
+                />
+                <filter
+                    name="in_progress"
+                    string="In Progress"
+                    domain="[('state', 'in', ('queued', 'classifying', 'extracting', 'resolving'))]"
+                />
+                <filter
+                    name="completed"
+                    string="Completed"
+                    domain="[('state', '=', 'completed')]"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_state"
+                        string="Status"
+                        context="{'group_by': 'state'}"
+                    />
+                    <filter
+                        name="group_rule"
+                        string="Rule"
+                        context="{'group_by': 'rule_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="llamaindex_document_action" model="ir.actions.act_window">
+        <field name="name">Imported Documents</field>
+        <field name="res_model">llamaindex.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_review': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No documents yet</p>
+            <p>
+                Each document sent to the import address shows here, with the record it became.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo noupdate="1">
+    <record id="param_allowed_extensions" model="ir.config_parameter">
+        <field name="key">llamaindex_document_import.allowed_extensions</field>
+        <field name="value">pdf,png,jpg,jpeg,docx,xlsx</field>
+    </record>
+    <record id="param_min_classification_confidence" model="ir.config_parameter">
+        <field
+            name="key"
+        >llamaindex_document_import.min_classification_confidence</field>
+        <field name="value">0.8</field>
+    </record>
+    <record id="param_fuzzy_match_threshold" model="ir.config_parameter">
+        <field name="key">llamaindex_document_import.fuzzy_match_threshold</field>
+        <field name="value">85</field>
+    </record>
+</odoo>

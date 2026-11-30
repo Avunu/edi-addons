@@ -18,6 +18,14 @@ Every other module here depends on `base_import_pdf_by_template_engine`, directl
 | [`import_from_email`](import_from_email/README.md) | Plain text and HTML extraction modes, a `mail.alias` entry point onto `edi.exchange.record`, and a generic template-driven EDI input processor | AGPL-3.0-or-later |
 | [`edi_import_router`](edi_import_router/README.md) | One inbox for emailed and printed documents: TypeSafe picks the EDI exchange type, and so the import template, for each one | AGPL-3.0-or-later |
 
+### LlamaIndex document import
+
+A replacement for the pattern-template pipeline above, independent of it: LlamaCloud classifies and extracts each document, so no template is written per vendor.
+
+| Module | What it does | Licence |
+| --- | --- | --- |
+| [`llamaindex_document_import`](llamaindex_document_import/README.md) | One import address for every document: LlamaCloud classifies each one against plain-language rules and extracts the fields of the model its rule names, and the module matches linked records and creates a draft, confirmed when nothing needs review | AGPL-3.0-or-later |
+
 ### Purchase orders
 
 | Module | What it does | Licence |

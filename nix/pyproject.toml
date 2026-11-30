@@ -25,6 +25,7 @@ dependencies = [
     "odoo-addon-import_from_email",
     "odoo-addon-import_preview",
     "odoo-addon-import_via_xberg",
+    "odoo-addon-llamaindex_document_import",
     # <<< odoo-nix: install set <<<
 ]
 
@@ -49,6 +50,12 @@ dev = [
 package = false
 # gevent < 23.7 imports pkg_resources, which setuptools >= 81 dropped.
 constraint-dependencies = ["setuptools<81"]
+# llamaindex_document_import's shared core (Avunu/llamaindex-edi), from a release tag
+# until it is on PyPI. An override, because uv applies sources to direct dependencies
+# only, and this one comes through the addon.
+override-dependencies = [
+    "llamaindex-edi @ git+https://github.com/Avunu/llamaindex-edi@v0.1.1",
+]
 
 # OCB, and the packaged modules of the external sources (non-editable: they
 # are store paths). Managed by lib/oca_sources.py; do not edit by hand.
@@ -122,6 +129,7 @@ constraint-dependencies = ["setuptools<81"]
     "odoo-addon-import_from_email" = { path = "../import_from_email", editable = true }
     "odoo-addon-import_preview" = { path = "../import_preview", editable = true }
     "odoo-addon-import_via_xberg" = { path = "../import_via_xberg", editable = true }
+    "odoo-addon-llamaindex_document_import" = { path = "../llamaindex_document_import", editable = true }
     "odoo-addon-partner_identification_import" = { path = "../.odoo-nix/modules/edi/partner_identification_import" }
     "odoo-addon-purchase_order_import" = { path = "../.odoo-nix/modules/edi/purchase_order_import" }
     "odoo-addon-purchase_order_import_ubl" = { path = "../.odoo-nix/modules/edi/purchase_order_import_ubl" }
@@ -158,6 +166,7 @@ packages = []
 [tool.uv.extra-build-dependencies]
 # >>> odoo-nix: sdist build deps (managed) >>>
 "docopt" = ["setuptools"]
+"llamaindex-edi" = ["setuptools"]
 "odoo" = ["setuptools"]
 "ofxparse" = ["setuptools"]
 "python-ldap" = ["setuptools"]

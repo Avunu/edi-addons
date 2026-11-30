@@ -16,8 +16,9 @@ constant can be compared with its Frappe counterpart. They are compared as parse
 - Frappe only, or Odoo only.
 
 The report decides what moves next into the shared library, Avunu/llamaindex-edi. The
-client, the schema rules and the pure helpers are already there, and both apps import
-them, so only the files that are still ported are compared. It is not a CI gate.
+client, the schema rules, the pure helpers and the entity resolver are already there,
+and both apps import them, so only the files that are still ported are compared. It is
+not a CI gate.
 
 Usage: tools/check_frappe_parity.py --frappe <checkout of Avunu/llamaindex_integration>
 """
@@ -34,7 +35,6 @@ FRAPPE_PACKAGE = "llamaindex_integration"
 
 # Odoo file (in the addon) to Frappe file (in the app's package).
 PAIRS = {
-    "services/entity_resolver.py": "services/entity_resolver.py",
     "services/document_creator.py": "services/document_creator.py",
     "services/tasks.py": "tasks.py",
 }

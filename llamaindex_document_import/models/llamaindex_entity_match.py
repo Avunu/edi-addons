@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 from llamaindex_edi.matching import TEXT_TITLE_FIELDTYPES
 from llamaindex_edi.meta import TABLE_FIELDTYPES
-from llamaindex_edi.values import parse_fieldnames
+from llamaindex_edi.values import ConfigError, parse_fieldnames
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-from ..services.entity_resolver import _RuleError, parse_domain
+from ..services.entity_resolver import parse_domain
 from ..services.meta import ID_FIELD, get_meta
 
 
@@ -106,7 +106,7 @@ class LlamaindexEntityMatch(models.Model):
         try:
             domain = parse_domain(self.domain)
             self.env[self.model].search_count(domain, limit=1)
-        except (_RuleError, ValueError, KeyError) as exc:
+        except (ConfigError, ValueError, KeyError) as exc:
             raise ValidationError(
                 self.env._(
                     "The domain of %(model)s is not valid: %(error)s",

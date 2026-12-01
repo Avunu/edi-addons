@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_llamaindex_document_user,llamaindex.document user,model_llamaindex_document,group_user,1,1,0,0
+access_llamaindex_document_manager,llamaindex.document manager,model_llamaindex_document,group_manager,1,1,1,1
+access_llamaindex_rule_user,llamaindex.rule user,model_llamaindex_rule,group_user,1,0,0,0
+access_llamaindex_rule_manager,llamaindex.rule manager,model_llamaindex_rule,group_manager,1,1,1,1
+access_llamaindex_entity_match_user,llamaindex.entity.match user,model_llamaindex_entity_match,group_user,1,0,0,0
+access_llamaindex_entity_match_manager,llamaindex.entity.match manager,model_llamaindex_entity_match,group_manager,1,1,1,1

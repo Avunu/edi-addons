@@ -6,18 +6,17 @@ from odoo import fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    edi_po_notify_group_id = fields.Many2one(
+    llamaindex_po_notify_group_id = fields.Many2one(
         "res.groups",
         string="Notify Group on Imported Purchase Orders",
-        config_parameter="edi_purchase_order_import.notify_group_id",
-        help="Group whose users are notified (Messages/Inbox) when Odoo "
-        "creates and confirms a purchase order from a vendor's emailed or "
-        "printed order confirmation. Defaults to Purchase: Administrator.",
+        config_parameter="purchase_llamaindex_import.notify_group_id",
+        help="Group whose users are notified (Messages/Inbox) when Odoo creates a "
+        "purchase order from a vendor's emailed or printed order confirmation. "
+        "Defaults to Purchase: Administrator.",
     )
-
-    edi_po_reply_allowed = fields.Char(
+    llamaindex_po_reply_allowed = fields.Char(
         string="Allowed Reply Addresses",
-        config_parameter="edi_purchase_order_import.reply_allowed",
+        config_parameter="purchase_llamaindex_import.reply_allowed",
         help="Email addresses (orders@shop.example) and domains (@shop.example) "
         "that notices about imported purchase orders may be emailed to, "
         "separated by commas or spaces, besides the emails of internal users "

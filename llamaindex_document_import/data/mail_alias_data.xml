@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo noupdate="1">
+    <!-- The import address. Vendors' mail usually arrives forwarded, so anyone may write to it. -->
+    <record id="mail_alias_document_import" model="mail.alias">
+        <field name="alias_name">documents</field>
+        <field name="alias_model_id" ref="model_llamaindex_document" />
+        <field name="alias_contact">everyone</field>
+    </record>
+</odoo>

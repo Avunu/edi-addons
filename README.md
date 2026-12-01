@@ -18,11 +18,20 @@ Every other module here depends on `base_import_pdf_by_template_engine`, directl
 | [`import_from_email`](import_from_email/README.md) | Plain text and HTML extraction modes, a `mail.alias` entry point onto `edi.exchange.record`, and a generic template-driven EDI input processor | AGPL-3.0-or-later |
 | [`edi_import_router`](edi_import_router/README.md) | One inbox for emailed and printed documents: TypeSafe picks the EDI exchange type, and so the import template, for each one | AGPL-3.0-or-later |
 
+### LlamaIndex document import
+
+A replacement for the pattern-template pipeline above, independent of it: LlamaCloud classifies and extracts each document, so no template is written per vendor.
+
+| Module | What it does | Licence |
+| --- | --- | --- |
+| [`llamaindex_document_import`](llamaindex_document_import/README.md) | One import address for every document: LlamaCloud classifies each one against plain-language rules and extracts the fields of the model its rule names, and the module matches linked records and creates a draft, confirmed when nothing needs review | AGPL-3.0-or-later |
+
 ### Purchase orders
 
 | Module | What it does | Licence |
 | --- | --- | --- |
-| `edi_purchase_order_import` | Confirms a purchase order as soon as `import_from_email`'s template processor creates it from an inbound document, and notifies a group chosen in the Purchase settings | AGPL-3.0-or-later |
+| [`purchase_llamaindex_import`](purchase_llamaindex_import/README.md) | Tells a group chosen in the Purchase settings about each purchase order `llamaindex_document_import` creates from a vendor's order confirmation, and answers the shop mailbox that forwarded it | AGPL-3.0-or-later |
+| `edi_purchase_order_import` | Confirms a purchase order as soon as `import_from_email`'s template processor creates it from an inbound document, with the notices of `purchase_llamaindex_import`, until the cut-over | AGPL-3.0-or-later |
 
 Each module's README explains why it exists and how it works.
 
@@ -50,7 +59,7 @@ odoo module add Avunu/edi-addons 18.0
 
 ## Dependencies
 
-Each module's `__manifest__.py` is the source of truth. Besides Odoo core modules (`mail`, and `purchase` for `edi_purchase_order_import`), the modules depend on the following. The OCA repositories listed are the 18.0 branches; clone the ones your chosen modules need, along with whatever those modules need in turn (their own manifests list it).
+Each module's `__manifest__.py` is the source of truth. Besides Odoo core modules (`mail`, and `purchase` for `purchase_llamaindex_import` and `edi_purchase_order_import`), the modules depend on the following. The OCA repositories listed are the 18.0 branches; clone the ones your chosen modules need, along with whatever those modules need in turn (their own manifests list it).
 
 | Module | Needs from OCA or others | Python packages |
 | --- | --- | --- |
@@ -61,7 +70,9 @@ Each module's `__manifest__.py` is the source of truth. Besides Odoo core module
 | `import_create_missing_xberg` | `import_create_missing` and `import_via_xberg` (this repository) | none |
 | `import_from_email` | `base_import_pdf_by_template` ([OCA/edi](https://github.com/OCA/edi)), `edi_core_oca` ([OCA/edi-framework](https://github.com/OCA/edi-framework)), `base_import_pdf_by_template_engine` (this repository) | none |
 | `edi_import_router` | `queue_job` ([OCA/queue](https://github.com/OCA/queue)), `import_from_email` (this repository) | `typesafe_sdk`, `pypdf` |
-| `edi_purchase_order_import` | `import_from_email` (this repository) | none |
+| `llamaindex_document_import` | `queue_job` ([OCA/queue](https://github.com/OCA/queue)) | `llamaindex-edi` ([Avunu/llamaindex-edi](https://github.com/Avunu/llamaindex-edi)) |
+| `purchase_llamaindex_import` | `llamaindex_document_import` (this repository) | none |
+| `edi_purchase_order_import` | `import_from_email` and `purchase_llamaindex_import` (this repository) | none |
 
 `xberg` ships prebuilt wheels for Linux and macOS (x86_64 and arm64), so installing it needs no Rust toolchain. `edi_import_router` also needs a TypeSafe API key, entered in Settings or set as `TYPESAFE_API_KEY`; see its README.
 
@@ -93,7 +104,7 @@ Notes from the module READMEs:
 - `import_preview`'s load-bearing test is `test_preview_updates_from_unsaved_parent_sample_data`: it drives the line dialog through `odoo.tests.Form` with an unsaved parent template and checks that the preview follows the template's in-memory sample data.
 - `import_via_xberg` runs a real extraction against a committed PDF fixture, `tests/data/sample_parts_invoice.pdf`, through the `xberg` library; there is no CLI or `PATH` dependency.
 
-Some tests are skipped unless an optional module is installed in the test database: one `base_import_pdf_by_template_engine` test class needs `purchase`, and a few `import_create_missing` tests need `product`. `edi_purchase_order_import` has no automated tests.
+Some tests are skipped unless an optional module is installed in the test database: one `base_import_pdf_by_template_engine` test class needs `purchase`, and a few `import_create_missing` tests need `product`.
 
 ## Licence
 

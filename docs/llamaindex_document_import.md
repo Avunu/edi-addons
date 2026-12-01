@@ -84,14 +84,14 @@ is postponed and runs again a few seconds later; no worker waits.
   extracted at the same level. The default finds nothing.
 - The job is `llamaindex.document._llamaindex_process(attempt)` on the queue channel
   `root.llamaindex`. Its job function allows commits.
-- The LlamaCloud client, the extraction schema rules, the entity resolver and the
-  helpers that need no database come from
+- The LlamaCloud client, the extraction schema rules, the entity resolver, the
+  pipeline's stages and the helpers that need no database come from
   [`llamaindex-edi`](https://github.com/Avunu/llamaindex-edi), which the Frappe app
-  shares. `services/schema_builder.py` and `services/entity_resolver.py` pass it this
-  addon's backends, and `services/meta.py` describes Odoo fields with Frappe's
-  fieldtypes for it. The creator and the pipeline are still ported from the Frappe app,
-  with its function names; `tools/check_frappe_parity.py` reports how much of them is
-  the same code, which is what moves to the library next.
+  shares. `services/schema_builder.py`, `services/entity_resolver.py` and
+  `services/tasks.py` pass it this addon's backends, and `services/meta.py` describes
+  Odoo fields with Frappe's fieldtypes for it. The creator is still ported from the
+  Frappe app, with its function names; `tools/check_frappe_parity.py` reports how much
+  of it is the same code.
 
 ## Dependencies
 

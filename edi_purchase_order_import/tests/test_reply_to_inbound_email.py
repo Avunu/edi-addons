@@ -8,7 +8,9 @@ from markupsafe import Markup
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.edi_purchase_order_import.models.purchase_order import (
+from odoo.addons.purchase_llamaindex_import.models.purchase_order import (
+    NOTICE_SUBTYPE,
+    NOTIFY_GROUP_PARAM,
     REPLY_ALLOWED_PARAM,
 )
 
@@ -87,7 +89,7 @@ class TestEdiNotice(TransactionCase):
             }
         )
         cls.env["ir.config_parameter"].sudo().set_param(
-            "edi_purchase_order_import.notify_group_id", cls.group.id
+            NOTIFY_GROUP_PARAM, cls.group.id
         )
         # the shop mailboxes notices may be emailed to
         cls.env["ir.config_parameter"].sudo().set_param(
@@ -234,9 +236,7 @@ class TestEdiNotice(TransactionCase):
                 lambda f: (
                     f.partner_id in test.follower.partner_id | test.portal.partner_id
                 )
-            ).sudo().subtype_ids |= test.env.ref(
-                "edi_purchase_order_import.mt_edi_notice"
-            )
+            ).sudo().subtype_ids |= test.env.ref(NOTICE_SUBTYPE)
             return original(order)
 
         with mock.patch.object(
@@ -259,9 +259,7 @@ class TestEdiNotice(TransactionCase):
 
     def _notices(self, order):
         return order.message_ids.filtered(
-            lambda m: (
-                m.subtype_id == self.env.ref("edi_purchase_order_import.mt_edi_notice")
-            )
+            lambda m: (m.subtype_id == self.env.ref(NOTICE_SUBTYPE))
         ).sorted("id")
 
     def _notice(self, order):
@@ -807,3 +805,18 @@ class TestEdiNotice(TransactionCase):
         with self.assertRaises(AccessError):
             message.write({"edi_notice_outstanding": True})
         self.assertFalse(message.sudo().edi_notice_outstanding)
+
+    # -- notices posted before purchase_llamaindex_import ----------------------
+
+    def test_the_answer_to_an_older_notice_is_an_internal_note(self):
+        order = self.env["purchase.order"].create({"partner_id": self.vendor.id})
+        older = order.message_post(
+            body="Confirmed", subtype_xmlid="edi_purchase_order_import.mt_edi_notice"
+        )
+        answer = order.message_post(
+            body="Thanks",
+            message_type="email",
+            parent_id=older.id,
+            subtype_xmlid="mail.mt_comment",
+        )
+        self.assertEqual(answer.subtype_id, self.env.ref("mail.mt_note"))

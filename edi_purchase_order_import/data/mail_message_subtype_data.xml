@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Internal note nobody is subscribed to: followers (the vendor included)
-         never get a notice posted with it. Recipients are chosen explicitly by
-         purchase.order._edi_post_notice(). -->
+    <!-- The subtype of the notices posted before purchase_llamaindex_import took
+         them over (purchase_llamaindex_import.mt_edi_notice). Kept so that the
+         shop's answer to one of them is still an internal note. -->
     <record id="mt_edi_notice" model="mail.message.subtype">
         <field name="name">Import Notice</field>
         <field name="description">Import Notice</field>

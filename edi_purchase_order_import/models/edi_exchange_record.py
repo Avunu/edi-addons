@@ -96,7 +96,7 @@ class EdiExchangeRecord(models.Model):
                 continue
             for notice in queue:
                 body = Markup(notice["body"]) if notice["html"] else notice["body"]
-                order._edi_do_post_notice(
+                order._edi_post_notice(
                     body,
                     notice["email"],
                     notice["outstanding"],

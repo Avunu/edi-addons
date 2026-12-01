@@ -155,6 +155,16 @@
         "llamaindex_document_import/i18n_extra",
         "llamaindex_document_import/static/description"
       ]
+    },
+    "purchase_llamaindex_import": {
+      "component": "purchase_llamaindex_import-18.0",
+      "exclude-paths": [
+        "purchase_llamaindex_import/tests",
+        "purchase_llamaindex_import/readme",
+        "purchase_llamaindex_import/i18n",
+        "purchase_llamaindex_import/i18n_extra",
+        "purchase_llamaindex_import/static/description"
+      ]
     }
   }
 }

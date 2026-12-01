@@ -26,6 +26,7 @@ dependencies = [
     "odoo-addon-import_preview",
     "odoo-addon-import_via_xberg",
     "odoo-addon-llamaindex_document_import",
+    "odoo-addon-purchase_llamaindex_import",
     # <<< odoo-nix: install set <<<
 ]
 
@@ -131,6 +132,7 @@ override-dependencies = [
     "odoo-addon-import_via_xberg" = { path = "../import_via_xberg", editable = true }
     "odoo-addon-llamaindex_document_import" = { path = "../llamaindex_document_import", editable = true }
     "odoo-addon-partner_identification_import" = { path = "../.odoo-nix/modules/edi/partner_identification_import" }
+    "odoo-addon-purchase_llamaindex_import" = { path = "../purchase_llamaindex_import", editable = true }
     "odoo-addon-purchase_order_import" = { path = "../.odoo-nix/modules/edi/purchase_order_import" }
     "odoo-addon-purchase_order_import_ubl" = { path = "../.odoo-nix/modules/edi/purchase_order_import_ubl" }
     "odoo-addon-purchase_order_ubl" = { path = "../.odoo-nix/modules/edi/purchase_order_ubl" }

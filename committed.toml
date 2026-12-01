@@ -30,6 +30,7 @@ allowed_scopes = [
   "import_via_xberg",
   "llamaindex_document_import",
   "main",
+  "purchase_llamaindex_import",
   "release",
   "tests",
 ]

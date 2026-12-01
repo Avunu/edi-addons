@@ -786,6 +786,7 @@ dependencies = [
     { name = "odoo-addon-import-preview" },
     { name = "odoo-addon-import-via-xberg" },
     { name = "odoo-addon-llamaindex-document-import" },
+    { name = "odoo-addon-purchase-llamaindex-import" },
     { name = "packaging" },
 ]
 
@@ -810,6 +811,7 @@ requires-dist = [
     { name = "odoo-addon-import-preview", editable = "../import_preview" },
     { name = "odoo-addon-import-via-xberg", editable = "../import_via_xberg" },
     { name = "odoo-addon-llamaindex-document-import", editable = "../llamaindex_document_import" },
+    { name = "odoo-addon-purchase-llamaindex-import", editable = "../purchase_llamaindex_import" },
     { name = "packaging" },
 ]
 
@@ -2059,6 +2061,21 @@ requires-dist = [
     { name = "llamaindex-edi" },
     { name = "odoo", specifier = "==18.0.*" },
     { name = "odoo-addon-queue-job", specifier = "==18.0.*" },
+]
+
+[[package]]
+name = "odoo-addon-purchase-llamaindex-import"
+version = "18.0.1.0.0.dev1"
+source = { editable = "../purchase_llamaindex_import" }
+dependencies = [
+    { name = "odoo" },
+    { name = "odoo-addon-llamaindex-document-import" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "odoo", specifier = "==18.0.*" },
+    { name = "odoo-addon-llamaindex-document-import", specifier = "==18.0.*" },
 ]
 
 [[package]]

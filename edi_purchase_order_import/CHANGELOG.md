@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Avunu/edi-addons/compare/edi_purchase_order_import-18.0.1.2.0...edi_purchase_order_import-18.0.1.3.0) (2026-12-01)
+
+
+### Features
+
+* **llamaindex_document_import:** LlamaIndex document import, and purchase_llamaindex_import ([#29](https://github.com/Avunu/edi-addons/issues/29)) ([f333952](https://github.com/Avunu/edi-addons/commit/f333952f126c7c12f15b7beb69ae2c5ce39c95da))
+
 ## [1.2.0](https://github.com/Avunu/edi-addons/compare/edi_purchase_order_import-18.0.1.1.0...edi_purchase_order_import-18.0.1.2.0) (2026-11-24)
 
 

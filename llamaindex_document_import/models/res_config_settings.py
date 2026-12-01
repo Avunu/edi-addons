@@ -1,6 +1,7 @@
 # Copyright 2026 Avunu LLC (avu.nu) License AGPL-3.0 or later
-# (https://www.gnu.org/licenses/agpl.html). Ported from Avunu/llamaindex_integration:
-# llamaindex_settings.py (the LlamaIndex Settings single).
+# (https://www.gnu.org/licenses/agpl.html). Ported from the Frappe app
+# Avunu/llamaindex_document_import: llamaindex_settings.py (the LlamaIndex Settings
+# single).
 import re
 
 from odoo import api, fields, models

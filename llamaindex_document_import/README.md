@@ -6,8 +6,8 @@ matching rule names, and the module matches what was extracted to existing recor
 before it creates the draft. A clean draft can be confirmed straight away.
 
 It is the Odoo port of the Frappe app
-[`Avunu/llamaindex_integration`](https://github.com/Avunu/llamaindex_integration), and
-keeps its pipeline, its matching rules and its safeguards.
+[`Avunu/llamaindex_document_import`](https://github.com/Avunu/llamaindex_document_import),
+and keeps its pipeline, its matching rules and its safeguards.
 
 ## Why
 

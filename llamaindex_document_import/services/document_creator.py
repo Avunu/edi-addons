@@ -1,6 +1,7 @@
 # Copyright 2026 Avunu LLC (avu.nu) License AGPL-3.0 or later
-# (https://www.gnu.org/licenses/agpl.html). Ported from Avunu/llamaindex_integration:
-# llamaindex_integration/services/document_creator.py. tools/check_frappe_parity.py
+# (https://www.gnu.org/licenses/agpl.html). Ported from the Frappe app
+# Avunu/llamaindex_document_import:
+# llamaindex_document_import/services/document_creator.py. tools/check_frappe_parity.py
 # reports which functions are still identical.
 
 """Create the draft target record and attach the source file.

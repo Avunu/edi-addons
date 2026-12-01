@@ -1,6 +1,7 @@
 # Copyright 2026 Avunu LLC (avu.nu) License AGPL-3.0 or later
-# (https://www.gnu.org/licenses/agpl.html). Ported from Avunu/llamaindex_integration:
-# llama_entity_match.py (the Llama Entity Match child table).
+# (https://www.gnu.org/licenses/agpl.html). Ported from the Frappe app
+# Avunu/llamaindex_document_import: llama_entity_match.py (the Llama Entity Match child
+# table).
 import json
 from types import SimpleNamespace
 

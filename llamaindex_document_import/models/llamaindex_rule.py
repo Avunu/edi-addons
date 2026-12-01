@@ -1,6 +1,7 @@
 # Copyright 2026 Avunu LLC (avu.nu) License AGPL-3.0 or later
-# (https://www.gnu.org/licenses/agpl.html). Ported from Avunu/llamaindex_integration:
-# llama_doctype_rule.py (the Llama DocType Rule child table).
+# (https://www.gnu.org/licenses/agpl.html). Ported from the Frappe app
+# Avunu/llamaindex_document_import: llama_doctype_rule.py (the Llama DocType Rule child
+# table).
 import inspect
 from types import SimpleNamespace
 

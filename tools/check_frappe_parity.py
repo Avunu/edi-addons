@@ -3,10 +3,11 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 """Measure how much of llamaindex_document_import is the same code as the Frappe app.
 
-llamaindex_document_import is a port of Avunu/llamaindex_integration. Its services keep
-the Frappe modules' names and function names, so each top-level function, class and
-constant can be compared with its Frappe counterpart. They are compared as parsed code
-(the AST), so indentation, line wrapping and comments do not count. A name is:
+llamaindex_document_import is a port of the Frappe app of the same name
+(Avunu/llamaindex_document_import). Its services keep the Frappe modules' names and
+function names, so each top-level function, class and constant can be compared with its
+Frappe counterpart. They are compared as parsed code (the AST), so indentation, line
+wrapping and comments do not count. A name is:
 
 - identical: the same code and the same docstring;
 - same code: the same code, with a different docstring;
@@ -20,7 +21,7 @@ client, the schema rules, the pure helpers, the entity resolver and the pipeline
 already there, and both apps import them, so only the files that are still ported are
 compared. It is not a CI gate.
 
-Usage: tools/check_frappe_parity.py --frappe <checkout of Avunu/llamaindex_integration>
+Usage: tools/check_frappe_parity.py --frappe <checkout of the Frappe app>
 """
 
 import argparse
@@ -31,7 +32,7 @@ import sys
 from pathlib import Path
 
 ADDON = Path(__file__).resolve().parent.parent / "llamaindex_document_import"
-FRAPPE_PACKAGE = "llamaindex_integration"
+FRAPPE_PACKAGE = "llamaindex_document_import"
 
 # Odoo file (in the addon) to Frappe file (in the app's package).
 PAIRS = {
@@ -162,7 +163,8 @@ def main() -> int:
     parser.add_argument(
         "--frappe",
         default=os.environ.get("FRAPPE_LLAMAINDEX"),
-        help="checkout of Avunu/llamaindex_integration (default: $FRAPPE_LLAMAINDEX)",
+        help="checkout of the Frappe app, Avunu/llamaindex_document_import "
+        "(default: $FRAPPE_LLAMAINDEX)",
     )
     parser.add_argument(
         "--names", action="store_true", help="list every name, not only totals"

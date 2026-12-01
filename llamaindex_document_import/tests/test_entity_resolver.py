@@ -47,7 +47,8 @@ class TestResolveEntities(FakeOrderCase):
         )
 
         self.assertEqual(res.values["partner_id"], self.acme.id)
-        self.assertTrue(res.needs_review)
+        # An exact identifier match is trusted: noted, not flagged.
+        self.assertFalse(res.needs_review)
         self.assertIn("matched by vat", res.notes[0])
 
     def test_without_a_domain_the_contacts_sharing_the_tax_id_are_ambiguous(self):

@@ -55,7 +55,7 @@ constraint-dependencies = ["setuptools<81"]
 # until it is on PyPI. An override, because uv applies sources to direct dependencies
 # only, and this one comes through the addon.
 override-dependencies = [
-    "llamaindex-edi @ git+https://github.com/Avunu/llamaindex-edi@v0.3.0",
+    "llamaindex-edi @ git+https://github.com/Avunu/llamaindex-edi@v0.4.0",
 ]
 
 # OCB, and the packaged modules of the external sources (non-editable: they

@@ -6,7 +6,7 @@ import re
 from lxml import html as lxml_html
 from markupsafe import Markup
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.tools import email_normalize
 
 NOTIFY_GROUP_PARAM = "purchase_llamaindex_import.notify_group_id"
@@ -31,6 +31,41 @@ class PurchaseOrder(models.Model):
     """
 
     _inherit = "purchase.order"
+
+    llamaindex_imported = fields.Boolean(
+        string="Imported",
+        compute="_compute_llamaindex_imported",
+        search="_search_llamaindex_imported",
+        help="Created by a document import.",
+    )
+
+    def _compute_llamaindex_imported(self):
+        imported = set(self._llamaindex_imported_ids(self.ids))
+        for order in self:
+            order.llamaindex_imported = order.id in imported
+
+    @api.model
+    def _search_llamaindex_imported(self, operator, value):
+        if operator not in ("=", "!="):
+            return NotImplemented
+        positive = (operator == "=") == bool(value)
+        return [("id", "in" if positive else "not in", self._llamaindex_imported_ids())]
+
+    @api.model
+    def _llamaindex_imported_ids(self, ids=None):
+        """The ids of the orders a document import created, among ``ids``
+        when given."""
+        if ids is None:
+            domain = [("res_reference", "=like", f"{self._name},%")]
+        else:
+            domain = [("res_reference", "in", [f"{self._name},{id_}" for id_ in ids])]
+        # sudo: only the ids of the created orders are read
+        rows = (
+            self.env["llamaindex.document"]
+            .sudo()
+            .search_read(domain, ["res_reference"])
+        )
+        return [int(row["res_reference"].partition(",")[2]) for row in rows]
 
     # ------------------------------------------------------------
     # IMPORT

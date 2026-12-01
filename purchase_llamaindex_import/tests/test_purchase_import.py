@@ -765,6 +765,34 @@ class TestPurchaseImportNotice(TransactionCase):
             message.write({"edi_notice_outstanding": True})
         self.assertFalse(message.sudo().edi_notice_outstanding)
 
+    # -- which orders were imported -------------------------------------------
+
+    def test_imported_orders_can_be_told_apart_and_searched(self):
+        document = self._receive_email(21)
+        imported = document.res_reference
+        by_hand = self.env["purchase.order"].create({"partner_id": self.vendor.id})
+        self.assertEqual(
+            (imported.llamaindex_imported, by_hand.llamaindex_imported), (True, False)
+        )
+        orders = self.env["purchase.order"].search(
+            [("id", "in", (imported | by_hand).ids)]
+        )
+        self.assertEqual(
+            orders.filtered_domain([("llamaindex_imported", "=", True)]), imported
+        )
+        self.assertEqual(
+            self.env["purchase.order"].search(
+                [("id", "in", orders.ids), ("llamaindex_imported", "=", True)]
+            ),
+            imported,
+        )
+        self.assertEqual(
+            self.env["purchase.order"].search(
+                [("id", "in", orders.ids), ("llamaindex_imported", "!=", True)]
+            ),
+            by_hand,
+        )
+
     # -- the settings of edi_purchase_order_import ------------------------------
 
     def test_install_keeps_the_settings_of_the_module_it_replaces(self):

@@ -29,6 +29,8 @@ this module and adds only what is specific to exchange records (see its README).
 - **`purchase.order._edi_clear_notices()`** marks the inbox notifications of the
   outstanding notices of the order as read, for everybody.
 - **`purchase.order._edi_notice_still_needed()`**, an overridable hook (default `True`).
+- **`purchase.order.llamaindex_imported`**, _Imported_: whether a document import
+  created the order. Not stored, and searchable.
 - **`purchase.order._llamaindex_document()`**, the document that created the order, and
   the helpers `_edi_reply_addresses()`, `_edi_inbound_reply_to()`,
   `_edi_originating_email()` and `_edi_notify_partners()` described below.

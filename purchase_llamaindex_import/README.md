@@ -29,6 +29,11 @@ this module and adds only what is specific to exchange records (see its README).
 - **`purchase.order._edi_clear_notices()`** marks the inbox notifications of the
   outstanding notices of the order as read, for everybody.
 - **`purchase.order._edi_notice_still_needed()`**, an overridable hook (default `True`).
+- **`product.product._llamaindex_find()`**: a line's product is found by the vendor's
+  product code (`product.supplierinfo.product_code`, ignoring case) when its exact name
+  and identifier fields find nothing. When the document names a vendor that exists (its
+  exact name), only that vendor's codes count. One product found is trusted, so the
+  order can still be confirmed; more than one is left for review.
 - **`purchase.order.llamaindex_imported`**, _Imported_: whether a document import
   created the order. Not stored, and searchable.
 - **`purchase.order._llamaindex_document()`**, the document that created the order, and

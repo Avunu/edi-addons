@@ -137,7 +137,8 @@ class TestPurchaseImportNotice(TransactionCase):
                 "code": "purchase_order",
                 "model_id": cls.env["ir.model"]._get_id("purchase.order"),
                 "classification_description": "A vendor's order confirmation",
-                "included_fields": "partner_id, partner_ref",
+                "included_fields": "partner_id, partner_ref, order_line, "
+                "product_id, product_qty",
                 "duplicate_key_fields": "partner_id, partner_ref",
                 "confirm_method": "button_confirm",
             }
@@ -157,6 +158,7 @@ class TestPurchaseImportNotice(TransactionCase):
         extra_headers=GMAIL_FORWARD_HEADERS,
         subject=SUBJECT,
         vendor=VENDOR_NAME,
+        lines=None,
     ):
         """Feed an inbound email through the mail gateway and run the import
         of its file; return the llamaindex.document."""
@@ -178,7 +180,10 @@ class TestPurchaseImportNotice(TransactionCase):
             [("source_message_id.message_id", "=", message_id)]
         )
         self.assertEqual(len(document), 1)
-        self._import(document, {"partner_id": vendor, "partner_ref": f"ORD-{n}"})
+        data = {"partner_id": vendor, "partner_ref": f"ORD-{n}"}
+        if lines:
+            data["order_line"] = lines
+        self._import(document, data)
         self.assertTrue(document.res_reference, document.resolution_notes)
         return document
 
@@ -792,6 +797,45 @@ class TestPurchaseImportNotice(TransactionCase):
             ),
             by_hand,
         )
+
+    # -- lines found by the vendor's product code ---------------------------
+
+    def _vendor_product(self, name, code, vendor):
+        product = self.env["product.product"].create({"name": name})
+        self.env["product.supplierinfo"].create(
+            {
+                "partner_id": vendor.id,
+                "product_tmpl_id": product.product_tmpl_id.id,
+                "product_code": code,
+            }
+        )
+        return product
+
+    def test_a_line_is_found_by_the_vendors_product_code(self):
+        other_vendor = self.env["res.partner"].create({"name": "Other Vendor"})
+        pads = self._vendor_product("Brake pads", "VND-7", self.vendor)
+        self._vendor_product("Wiper", "VND-7", other_vendor)
+        find = self.env["product.product"]._llamaindex_find
+
+        # the document's vendor narrows the codes to its own
+        self.assertEqual(find("vnd-7", {"partner_id": VENDOR_NAME.lower()}), pads)
+        # an unknown vendor does not: two products share the code
+        self.assertEqual(len(find("VND-7", {"partner_id": "Somebody"})), 2)
+        self.assertFalse(find("VND-8", {"partner_id": VENDOR_NAME}))
+
+    def test_an_order_whose_lines_match_by_product_code_is_confirmed(self):
+        pads = self._vendor_product("Brake pads", "VND-9", self.vendor)
+        document = self._receive_email(
+            22, lines=[{"product_id": "VND-9", "product_qty": 4}]
+        )
+        self.assertEqual(document.state, "completed", document.resolution_notes)
+        order = document.res_reference
+        self.assertEqual(order.state, "purchase")
+        self.assertEqual(
+            order.order_line.mapped(lambda line: (line.product_id, line.product_qty)),
+            [(pads, 4)],
+        )
+        self.assertIn("product.product lookup", document.resolution_notes)
 
     # -- the settings of edi_purchase_order_import ------------------------------
 

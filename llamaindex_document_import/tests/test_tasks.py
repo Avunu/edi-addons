@@ -271,6 +271,59 @@ class TestPipeline(FakeOrderCase):
         self.assertEqual(self.doc.res_reference.state, "draft")
         self.assertIn("action_explode failed", self.doc.resolution_notes)
 
+    def test_the_created_record_hears_about_its_import(self):
+        seen = []
+
+        def imported(record, document):
+            seen.append((record, document, document.state, record.state))
+
+        with mock.patch.object(
+            self.env.registry[ORDER], "_llamaindex_imported", imported, create=True
+        ):
+            self._run()
+            review = self._document(raw=b"%PDF-1.4 " + b"y" * 20000)
+            self.rule.confirm_method = "action_explode"
+            self.env[ORDER].search([]).write({"reference": "changed"})
+            self._run(review)
+
+        order, reviewed = self.doc.res_reference, review.res_reference
+        self.assertEqual(
+            seen,
+            [
+                (order, self.doc, "completed", "done"),
+                (reviewed, review, "needs_review", "draft"),
+            ],
+        )
+
+    def test_a_document_without_a_record_calls_no_hook(self):
+        self.env[ORDER].create({"partner_id": self.partner.id, "reference": "SO-77"})
+        hook = mock.Mock()
+
+        with mock.patch.object(
+            self.env.registry[ORDER], "_llamaindex_imported", hook, create=True
+        ):
+            self._run()
+
+        self.assertEqual(self.doc.state, "needs_review")
+        hook.assert_not_called()
+
+    def test_a_failing_hook_keeps_the_import(self):
+        def explode(record, document):
+            record.write({"reference": "overwritten"})
+            raise ValueError("boom")
+
+        with (
+            mock.patch.object(
+                self.env.registry[ORDER], "_llamaindex_imported", explode, create=True
+            ),
+            mute_logger(tasks.__name__),
+        ):
+            self._run()
+
+        self.assertEqual(self.doc.state, "completed")
+        # The hook's own writes were rolled back with its savepoint.
+        self.assertEqual(self.doc.res_reference.reference, "SO-77")
+
     def test_a_superseded_attempt_does_nothing(self):
         self.doc.retry_count = 2
 

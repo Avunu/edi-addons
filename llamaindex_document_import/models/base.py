@@ -24,3 +24,16 @@ class Base(models.AbstractModel):
         :return: a recordset of this model, empty when nothing matches
         """
         return self.browse()
+
+    def _llamaindex_imported(self, document):
+        """Called on the record a document import created, once the document is
+        Completed or Needs Review.
+
+        The record is a draft, or confirmed when the rule's confirm method ran. Override
+        it to follow up on an import, such as telling someone about it. It runs in a
+        savepoint of the import's transaction, as the user that runs the import: an
+        error is logged and rolled back, and the import keeps its record and state.
+
+        :param document: the llamaindex.document that created this record
+        """
+        self.ensure_one()

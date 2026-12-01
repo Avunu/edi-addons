@@ -82,6 +82,11 @@ is postponed and runs again a few seconds later; no worker waits.
 - **`_llamaindex_find(value, source)`** on any model: return the records an extracted
   value names, for example by a vendor's product code. `source` holds every value
   extracted at the same level. The default finds nothing.
+- **`_llamaindex_imported(document)`** on any model: called on the record an import
+  created, once the document is Completed or Needs Review, to follow up on it (a draft,
+  or confirmed when the rule's confirm method ran). It runs in a savepoint: an error is
+  logged and rolled back, and the import keeps its record. `purchase_llamaindex_import`
+  uses it to tell people about a purchase order.
 - The job is `llamaindex.document._llamaindex_process(attempt)` on the queue channel
   `root.llamaindex`. Its job function allows commits.
 - The LlamaCloud client, the extraction schema rules, the entity resolver, the

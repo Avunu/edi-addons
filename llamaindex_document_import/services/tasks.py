@@ -21,6 +21,7 @@ until the final commit: one per source file checksum, then one per target model.
 import logging
 import os
 import tempfile
+import traceback
 from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import timedelta
@@ -181,6 +182,9 @@ class OdooPipelineBackend:
         """Store the state and, when given, the error text. A failed document has no
         LlamaCloud job clock running: the retry waits for a kept job from the start of
         its clock.
+
+        The import's last state, Completed or Needs Review with a record created, calls
+        the record's _llamaindex_imported().
         """
         values: dict[str, Any] = {"state": status}
         if error is not None:
@@ -188,6 +192,8 @@ class OdooPipelineBackend:
         if status == pipeline.FAILED:
             values["remote_job_started_at"] = False
         doc.write(values)
+        if status in (pipeline.COMPLETED, pipeline.NEEDS_REVIEW) and doc.res_reference:
+            _after_import(doc)
 
     def set_created(self, doc: Any, target_doctype: str, record: Any) -> None:
         doc.res_reference = f"{record._name},{record.id}"
@@ -401,6 +407,26 @@ class OdooPipelineBackend:
         """The cron commits."""
         self.set_status(doc, pipeline.FAILED, error=message)
         return True
+
+
+def _after_import(doc: Any) -> None:
+    """The created record's _llamaindex_imported(), in a savepoint. A failure is
+    logged and rolled back: the import keeps its record and state.
+    """
+    record = doc.res_reference
+    try:
+        with doc.env.cr.savepoint():
+            record._llamaindex_imported(doc)
+    except Exception:
+        _logger.warning(
+            "llamaindex: after-import step of %s failed on %s,%s\n%s",
+            doc.display_name,
+            record._name,
+            record.id,
+            pipeline.sanitize_traceback(
+                traceback.format_exc(), _configured_secrets(doc.env)
+            ),
+        )
 
 
 def _is_live_document(record: Any) -> bool:

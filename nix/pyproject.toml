@@ -17,6 +17,8 @@ dependencies = [
     # >>> odoo-nix: install set (managed from modules.txt) >>>
     "odoo",
     "packaging",
+    "odoo-addon-llamaindex_document_import",
+    "odoo-addon-purchase_llamaindex_import",
     # <<< odoo-nix: install set <<<
 ]
 
@@ -31,9 +33,6 @@ dev = [
     # websocket-client (a missing one skips every tour silently).
     "freezegun",
     "websocket-client",
-    # The tests of the OCA EDI modules this repository depends on import it, and
-    # Odoo loads their test packages along with ours.
-    "odoo-test-helper",
 ]
 
 [tool.uv]
@@ -41,6 +40,12 @@ dev = [
 package = false
 # gevent < 23.7 imports pkg_resources, which setuptools >= 81 dropped.
 constraint-dependencies = ["setuptools<81"]
+# llamaindex_document_import's shared core (Avunu/llamaindex-edi), from a release tag
+# until it is on PyPI. An override, because uv applies sources to direct dependencies
+# only, and this one comes through the addon.
+override-dependencies = [
+    "llamaindex-edi @ git+https://github.com/Avunu/llamaindex-edi@v0.4.0",
+]
 
 # OCB, and the packaged modules of the external sources (non-editable: they
 # are store paths). Managed by lib/oca_sources.py; do not edit by hand.
@@ -48,6 +53,8 @@ constraint-dependencies = ["setuptools<81"]
 # >>> odoo-nix: module sources (managed) >>>
     odoo = { path = "../.odoo-nix/odoo" }
     "odoo-addon-base_import_async" = { path = "../.odoo-nix/modules/queue/base_import_async" }
+    "odoo-addon-llamaindex_document_import" = { path = "../llamaindex_document_import", editable = true }
+    "odoo-addon-purchase_llamaindex_import" = { path = "../purchase_llamaindex_import", editable = true }
     "odoo-addon-queue_job" = { path = "../.odoo-nix/modules/queue/queue_job" }
     "odoo-addon-queue_job_batch" = { path = "../.odoo-nix/modules/queue/queue_job_batch" }
     "odoo-addon-queue_job_cron" = { path = "../.odoo-nix/modules/queue/queue_job_cron" }
@@ -70,6 +77,7 @@ packages = []
 # >>> odoo-nix: sdist build deps (managed) >>>
 "docopt" = ["setuptools"]
 "gevent" = ["setuptools"]
+"llamaindex-edi" = ["setuptools"]
 "odoo" = ["setuptools"]
 "ofxparse" = ["setuptools"]
 "python-ldap" = ["setuptools"]

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="llamaindex_entity_match_view_list" model="ir.ui.view">
+        <field name="model">llamaindex.entity.match</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="model_id" />
+                <field name="identifier_fields" />
+                <field name="fuzzy" />
+                <field name="match_sender_partner" />
+                <field name="auto_create" />
+            </list>
+        </field>
+    </record>
+
+    <record id="llamaindex_entity_match_view_form" model="ir.ui.view">
+        <field name="model">llamaindex.entity.match</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="model_id" options="{'no_create': True}" />
+                            <field name="model" invisible="1" />
+                            <field name="identifier_fields" placeholder="vat, ref" />
+                            <field
+                                name="domain"
+                                widget="domain"
+                                options="{'model': 'model'}"
+                            />
+                        </group>
+                        <group>
+                            <field name="fuzzy" />
+                            <field name="match_sender_partner" />
+                            <field name="auto_create" />
+                        </group>
+                    </group>
+                    <group>
+                        <field
+                            name="field_map"
+                            widget="code"
+                            options="{'mode': 'json'}"
+                        />
+                        <field
+                            name="default_values"
+                            widget="code"
+                            options="{'mode': 'json'}"
+                            invisible="not auto_create"
+                        />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="llamaindex_entity_match_action" model="ir.actions.act_window">
+        <field name="name">Entity Matches</field>
+        <field name="res_model">llamaindex.entity.match</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

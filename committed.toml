@@ -20,7 +20,9 @@ allowed_scopes = [
   "ci",
   "deps",
   "docs",
+  "llamaindex_document_import",
   "main",
+  "purchase_llamaindex_import",
   "release",
   "tests",
 ]

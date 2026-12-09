@@ -10,19 +10,11 @@
     # `nix flake update` moves them; follow it with `odoo project relock`.
     # Generated from the addons' `depends`: keep it in step with them.
     ocb = {
-      url = "github:OCA/OCB/18.0";
-      flake = false;
-    };
-    oca-edi = {
-      url = "github:OCA/edi/18.0";
-      flake = false;
-    };
-    oca-edi-framework = {
-      url = "github:OCA/edi-framework/18.0";
+      url = "github:OCA/OCB/19.0";
       flake = false;
     };
     oca-queue = {
-      url = "github:OCA/queue/18.0";
+      url = "github:OCA/queue/19.0";
       flake = false;
     };
     # >>> odoo-nix: inputs (managed) >>>
@@ -69,14 +61,6 @@
               addons.enable = true;
               coreSource = inputs.ocb;
               externalSources = [
-                {
-                  name = "edi";
-                  src = inputs.oca-edi;
-                }
-                {
-                  name = "edi-framework";
-                  src = inputs.oca-edi-framework;
-                }
                 {
                   name = "queue";
                   src = inputs.oca-queue;

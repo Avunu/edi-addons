@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field
+            name="name"
+        >res.config.settings.view.form.inherit.purchase.llamaindex.import</field>
+        <field name="model">res.config.settings</field>
+        <field
+            name="inherit_id"
+            ref="purchase.res_config_settings_view_form_purchase"
+        />
+        <field name="arch" type="xml">
+            <setting id="auto_receipt_reminder" position="after">
+                <setting
+                    id="llamaindex_po_notify_group"
+                    help="Group notified in Messages/Inbox when Odoo creates a purchase order from a vendor's emailed or printed order confirmation"
+                >
+                    <field name="llamaindex_po_notify_group_id" />
+                </setting>
+                <setting
+                    id="llamaindex_po_reply_allowed"
+                    help="Shop mailboxes (addresses or @domains) that notices about imported purchase orders may be emailed to, as replies to the vendor's email forwarded to Odoo"
+                >
+                    <field name="llamaindex_po_reply_allowed" />
+                </setting>
+            </setting>
+        </field>
+    </record>
+</odoo>

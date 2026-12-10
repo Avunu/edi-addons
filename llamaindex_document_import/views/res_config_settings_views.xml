@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Avunu LLC (avu.nu)
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app
+                    data-string="Document Import"
+                    string="Document Import"
+                    name="llamaindex_document_import"
+                    groups="llamaindex_document_import.group_manager"
+                >
+                    <block title="Document Import" name="llamaindex_block">
+                        <setting
+                            string="Import documents"
+                            help="Classify, extract and import each document sent to the import address."
+                        >
+                            <field name="llamaindex_enabled" />
+                            <div class="mt8" invisible="not llamaindex_enabled">
+                                <field
+                                    name="llamaindex_alias_prefix"
+                                    placeholder="documents"
+                                    class="oe_inline"
+                                />
+                                <span invisible="not llamaindex_alias_domain_id">@<field
+                                    name="llamaindex_alias_domain_id"
+                                    class="oe_inline"
+                                /></span>
+                            </div>
+                        </setting>
+                        <setting
+                            string="LlamaCloud"
+                            help="The API key, and the user records are created as."
+                            groups="base.group_system"
+                        >
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label
+                                        for="llamaindex_api_key"
+                                        class="col-lg-4 o_light_label"
+                                    />
+                                    <field name="llamaindex_api_key" password="True" />
+                                </div>
+                                <div class="row">
+                                    <label
+                                        for="llamaindex_import_user_id"
+                                        class="col-lg-4 o_light_label"
+                                    />
+                                    <field name="llamaindex_import_user_id" />
+                                </div>
+                            </div>
+                        </setting>
+                        <setting
+                            string="Matching"
+                            help="Which files are imported, and how sure a classification or a fuzzy match must be."
+                        >
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label
+                                        for="llamaindex_allowed_extensions"
+                                        class="col-lg-4 o_light_label"
+                                    />
+                                    <field name="llamaindex_allowed_extensions" />
+                                </div>
+                                <div class="row">
+                                    <label
+                                        for="llamaindex_min_classification_confidence"
+                                        class="col-lg-4 o_light_label"
+                                    />
+                                    <field
+                                        name="llamaindex_min_classification_confidence"
+                                    />
+                                </div>
+                                <div class="row">
+                                    <label
+                                        for="llamaindex_fuzzy_match_threshold"
+                                        class="col-lg-4 o_light_label"
+                                    />
+                                    <field name="llamaindex_fuzzy_match_threshold" />
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'llamaindex_document_import'}</field>
+    </record>
+</odoo>

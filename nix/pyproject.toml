@@ -17,14 +17,8 @@ dependencies = [
     # >>> odoo-nix: install set (managed from modules.txt) >>>
     "odoo",
     "packaging",
-    "odoo-addon-base_import_pdf_by_template_engine",
-    "odoo-addon-edi_import_router",
-    "odoo-addon-edi_purchase_order_import",
-    "odoo-addon-import_create_missing",
-    "odoo-addon-import_create_missing_xberg",
-    "odoo-addon-import_from_email",
-    "odoo-addon-import_preview",
-    "odoo-addon-import_via_xberg",
+    "odoo-addon-llamaindex_document_import",
+    "odoo-addon-purchase_llamaindex_import",
     # <<< odoo-nix: install set <<<
 ]
 
@@ -39,9 +33,6 @@ dev = [
     # websocket-client (a missing one skips every tour silently).
     "freezegun",
     "websocket-client",
-    # The tests of the OCA EDI modules this repository depends on import it, and
-    # Odoo loads their test packages along with ours.
-    "odoo-test-helper",
 ]
 
 [tool.uv]
@@ -49,99 +40,26 @@ dev = [
 package = false
 # gevent < 23.7 imports pkg_resources, which setuptools >= 81 dropped.
 constraint-dependencies = ["setuptools<81"]
+# llamaindex_document_import's shared core (Avunu/llamaindex-edi), from a release tag
+# until it is on PyPI. An override, because uv applies sources to direct dependencies
+# only, and this one comes through the addon.
+override-dependencies = [
+    "llamaindex-edi @ git+https://github.com/Avunu/llamaindex-edi@v0.4.0",
+]
 
 # OCB, and the packaged modules of the external sources (non-editable: they
 # are store paths). Managed by lib/oca_sources.py; do not edit by hand.
 [tool.uv.sources]
 # >>> odoo-nix: module sources (managed) >>>
     odoo = { path = "../.odoo-nix/odoo" }
-    "odoo-addon-account_edi_ubl_cii_payment_unece" = { path = "../.odoo-nix/modules/edi/account_edi_ubl_cii_payment_unece" }
-    "odoo-addon-account_einvoice_generate" = { path = "../.odoo-nix/modules/edi/account_einvoice_generate" }
-    "odoo-addon-account_invoice_download" = { path = "../.odoo-nix/modules/edi/account_invoice_download" }
-    "odoo-addon-account_invoice_download_ovh" = { path = "../.odoo-nix/modules/edi/account_invoice_download_ovh" }
-    "odoo-addon-account_invoice_download_scaleway" = { path = "../.odoo-nix/modules/edi/account_invoice_download_scaleway" }
-    "odoo-addon-account_invoice_export" = { path = "../.odoo-nix/modules/edi/account_invoice_export" }
-    "odoo-addon-account_invoice_export_job" = { path = "../.odoo-nix/modules/edi/account_invoice_export_job" }
-    "odoo-addon-account_invoice_export_server_env" = { path = "../.odoo-nix/modules/edi/account_invoice_export_server_env" }
-    "odoo-addon-account_invoice_facturx" = { path = "../.odoo-nix/modules/edi/account_invoice_facturx" }
-    "odoo-addon-account_invoice_facturx_py3o" = { path = "../.odoo-nix/modules/edi/account_invoice_facturx_py3o" }
-    "odoo-addon-account_invoice_import" = { path = "../.odoo-nix/modules/edi/account_invoice_import" }
-    "odoo-addon-account_invoice_import_facturx" = { path = "../.odoo-nix/modules/edi/account_invoice_import_facturx" }
-    "odoo-addon-account_invoice_import_simple_pdf" = { path = "../.odoo-nix/modules/edi/account_invoice_import_simple_pdf" }
-    "odoo-addon-account_invoice_import_ubl" = { path = "../.odoo-nix/modules/edi/account_invoice_import_ubl" }
-    "odoo-addon-base_business_document_import" = { path = "../.odoo-nix/modules/edi/base_business_document_import" }
-    "odoo-addon-base_business_document_import_phone" = { path = "../.odoo-nix/modules/edi/base_business_document_import_phone" }
-    "odoo-addon-base_ebill_payment_contract" = { path = "../.odoo-nix/modules/edi/base_ebill_payment_contract" }
-    "odoo-addon-base_edi" = { path = "../.odoo-nix/modules/edi/base_edi" }
-    "odoo-addon-base_facturx" = { path = "../.odoo-nix/modules/edi/base_facturx" }
     "odoo-addon-base_import_async" = { path = "../.odoo-nix/modules/queue/base_import_async" }
-    "odoo-addon-base_import_pdf_by_template" = { path = "../.odoo-nix/modules/edi/base_import_pdf_by_template" }
-    "odoo-addon-base_import_pdf_by_template_account" = { path = "../.odoo-nix/modules/edi/base_import_pdf_by_template_account" }
-    "odoo-addon-base_import_pdf_by_template_engine" = { path = "../base_import_pdf_by_template_engine", editable = true }
-    "odoo-addon-base_ubl" = { path = "../.odoo-nix/modules/edi/base_ubl" }
-    "odoo-addon-base_ubl_generate" = { path = "../.odoo-nix/modules/edi/base_ubl_generate" }
-    "odoo-addon-base_ubl_parse" = { path = "../.odoo-nix/modules/edi/base_ubl_parse" }
-    "odoo-addon-edi_account_core_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_account_core_oca" }
-    "odoo-addon-edi_account_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_account_oca" }
-    "odoo-addon-edi_component_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_component_oca" }
-    "odoo-addon-edi_core_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_core_oca" }
-    "odoo-addon-edi_endpoint_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_endpoint_oca" }
-    "odoo-addon-edi_exchange_deduplicate_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_exchange_deduplicate_oca" }
-    "odoo-addon-edi_exchange_record_file_manager" = { path = "../.odoo-nix/modules/edi-framework/edi_exchange_record_file_manager" }
-    "odoo-addon-edi_exchange_template_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_exchange_template_oca" }
-    "odoo-addon-edi_exchange_template_party_data" = { path = "../.odoo-nix/modules/edi-framework/edi_exchange_template_party_data" }
-    "odoo-addon-edi_import_router" = { path = "../edi_import_router", editable = true }
-    "odoo-addon-edi_notification_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_notification_oca" }
-    "odoo-addon-edi_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_oca" }
-    "odoo-addon-edi_party_data_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_party_data_oca" }
-    "odoo-addon-edi_party_helper_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_party_helper_oca" }
-    "odoo-addon-edi_product_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_product_oca" }
-    "odoo-addon-edi_purchase_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_purchase_oca" }
-    "odoo-addon-edi_purchase_order_import" = { path = "../edi_purchase_order_import", editable = true }
-    "odoo-addon-edi_purchase_ubl_output_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_purchase_ubl_output_oca" }
-    "odoo-addon-edi_queue_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_queue_oca" }
-    "odoo-addon-edi_record_metadata_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_record_metadata_oca" }
-    "odoo-addon-edi_sale_endpoint" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_endpoint" }
-    "odoo-addon-edi_sale_input_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_input_oca" }
-    "odoo-addon-edi_sale_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_oca" }
-    "odoo-addon-edi_sale_stock_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_stock_oca" }
-    "odoo-addon-edi_sale_ubl_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_ubl_oca" }
-    "odoo-addon-edi_sale_ubl_output_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_ubl_output_oca" }
-    "odoo-addon-edi_state_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_state_oca" }
-    "odoo-addon-edi_stock_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_stock_oca" }
-    "odoo-addon-edi_storage_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_storage_oca" }
-    "odoo-addon-edi_storage_queue_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_storage_queue_oca" }
-    "odoo-addon-edi_ubl_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_ubl_oca" }
-    "odoo-addon-edi_ubl_output_base_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_ubl_output_base_oca" }
-    "odoo-addon-edi_webservice_component_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_webservice_component_oca" }
-    "odoo-addon-edi_webservice_core_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_webservice_core_oca" }
-    "odoo-addon-edi_webservice_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_webservice_oca" }
-    "odoo-addon-edi_xml_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_xml_oca" }
-    "odoo-addon-import_create_missing" = { path = "../import_create_missing", editable = true }
-    "odoo-addon-import_create_missing_xberg" = { path = "../import_create_missing_xberg", editable = true }
-    "odoo-addon-import_from_email" = { path = "../import_from_email", editable = true }
-    "odoo-addon-import_preview" = { path = "../import_preview", editable = true }
-    "odoo-addon-import_via_xberg" = { path = "../import_via_xberg", editable = true }
-    "odoo-addon-partner_identification_import" = { path = "../.odoo-nix/modules/edi/partner_identification_import" }
-    "odoo-addon-purchase_order_import" = { path = "../.odoo-nix/modules/edi/purchase_order_import" }
-    "odoo-addon-purchase_order_import_ubl" = { path = "../.odoo-nix/modules/edi/purchase_order_import_ubl" }
-    "odoo-addon-purchase_order_ubl" = { path = "../.odoo-nix/modules/edi/purchase_order_ubl" }
+    "odoo-addon-llamaindex_document_import" = { path = "../llamaindex_document_import", editable = true }
+    "odoo-addon-purchase_llamaindex_import" = { path = "../purchase_llamaindex_import", editable = true }
     "odoo-addon-queue_job" = { path = "../.odoo-nix/modules/queue/queue_job" }
     "odoo-addon-queue_job_batch" = { path = "../.odoo-nix/modules/queue/queue_job_batch" }
     "odoo-addon-queue_job_cron" = { path = "../.odoo-nix/modules/queue/queue_job_cron" }
     "odoo-addon-queue_job_cron_jobrunner" = { path = "../.odoo-nix/modules/queue/queue_job_cron_jobrunner" }
-    "odoo-addon-queue_job_profiler" = { path = "../.odoo-nix/modules/queue/queue_job_profiler" }
     "odoo-addon-queue_job_subscribe" = { path = "../.odoo-nix/modules/queue/queue_job_subscribe" }
-    "odoo-addon-sale_order_customer_free_ref" = { path = "../.odoo-nix/modules/edi/sale_order_customer_free_ref" }
-    "odoo-addon-sale_order_import" = { path = "../.odoo-nix/modules/edi/sale_order_import" }
-    "odoo-addon-sale_order_import_address_extended" = { path = "../.odoo-nix/modules/edi/sale_order_import_address_extended" }
-    "odoo-addon-sale_order_import_packaging" = { path = "../.odoo-nix/modules/edi/sale_order_import_packaging" }
-    "odoo-addon-sale_order_import_partner_identification" = { path = "../.odoo-nix/modules/edi/sale_order_import_partner_identification" }
-    "odoo-addon-sale_order_import_ubl" = { path = "../.odoo-nix/modules/edi/sale_order_import_ubl" }
-    "odoo-addon-sale_order_import_ubl_customer_free_ref" = { path = "../.odoo-nix/modules/edi/sale_order_import_ubl_customer_free_ref" }
-    "odoo-addon-sale_order_import_ubl_line_customer_ref" = { path = "../.odoo-nix/modules/edi/sale_order_import_ubl_line_customer_ref" }
-    "odoo-addon-sale_order_import_ubl_requested_delivery" = { path = "../.odoo-nix/modules/edi/sale_order_import_ubl_requested_delivery" }
-    "odoo-addon-test_base_import_pdf_by_template" = { path = "../.odoo-nix/modules/edi/test_base_import_pdf_by_template" }
     "odoo-addon-test_queue_job" = { path = "../.odoo-nix/modules/queue/test_queue_job" }
     "odoo-addon-test_queue_job_batch" = { path = "../.odoo-nix/modules/queue/test_queue_job_batch" }
 # <<< odoo-nix: module sources <<<
@@ -158,6 +76,8 @@ packages = []
 [tool.uv.extra-build-dependencies]
 # >>> odoo-nix: sdist build deps (managed) >>>
 "docopt" = ["setuptools"]
+"gevent" = ["setuptools"]
+"llamaindex-edi" = ["setuptools"]
 "odoo" = ["setuptools"]
 "ofxparse" = ["setuptools"]
 "python-ldap" = ["setuptools"]

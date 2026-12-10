@@ -7,7 +7,7 @@
 name: ci
 on:
   push:
-    branches: ["18.0"]
+    branches: ["19.0"]
   pull_request:
   workflow_dispatch:
 permissions: {}
@@ -19,16 +19,16 @@ jobs:
     name: ci
     permissions:
       contents: read
-    uses: Avunu/odoo-nix/.github/workflows/odoo-lint.yml@2de0c9e8078f01dcd2ad98829dd4b440cc9c099e # v3.1.0
+    uses: Avunu/odoo-nix/.github/workflows/odoo-lint.yml@3e4f05a4340370ce4a4883a3b3e339eebfe3bdc8 # v3.3.0
     with:
-      integration-branch: "18.0"
+      integration-branch: "19.0"
       runs-on: '["self-hosted","nixos"]'
   test:
     name: ci
     permissions:
       contents: read
-    uses: Avunu/odoo-nix/.github/workflows/odoo-test.yml@2de0c9e8078f01dcd2ad98829dd4b440cc9c099e # v3.1.0
+    uses: Avunu/odoo-nix/.github/workflows/odoo-test.yml@3e4f05a4340370ce4a4883a3b3e339eebfe3bdc8 # v3.3.0
     with:
-      integration-branch: "18.0"
+      integration-branch: "19.0"
       runs-on: '["self-hosted","nixos"]'
       test-timeout-minutes: 60

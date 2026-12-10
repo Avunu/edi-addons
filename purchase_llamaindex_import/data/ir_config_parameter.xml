@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The default the first time the module is installed, changed afterwards at
+         Settings > Purchase like any other parameter. -->
+    <record id="notify_group_id_default" model="ir.config_parameter" forcecreate="0">
+        <field name="key">purchase_llamaindex_import.notify_group_id</field>
+        <field name="value" eval="ref('purchase.group_purchase_manager')" />
+    </record>
+</odoo>

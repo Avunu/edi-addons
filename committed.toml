@@ -17,18 +17,12 @@ allowed_types = [
 ]
 # A scope is optional; when there is one it names an addon (or commits.extra-scopes).
 allowed_scopes = [
-  "base_import_pdf_by_template_engine",
   "ci",
   "deps",
   "docs",
-  "edi_import_router",
-  "edi_purchase_order_import",
-  "import_create_missing",
-  "import_create_missing_xberg",
-  "import_from_email",
-  "import_preview",
-  "import_via_xberg",
+  "llamaindex_document_import",
   "main",
+  "purchase_llamaindex_import",
   "release",
   "tests",
 ]

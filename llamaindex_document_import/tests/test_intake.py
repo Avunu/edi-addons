@@ -100,15 +100,41 @@ class TestEmailIntake(TransactionCase):
             sorted(tasks._job_id(document.id, 0) for document in documents),
         )
 
+    def _stub_pdf_printing(self, run):
+        # The printer is stubbed so the test does not depend on the host's PDF engine.
+        report = type(self.env["ir.actions.report"])
+        self.patch(report, "get_wkhtmltopdf_state", lambda _self: "ok")
+        self.patch(report, "_run_wkhtmltopdf", run)
+
     def test_an_email_without_attachments_imports_its_body(self):
+        self._stub_pdf_printing(lambda _self, pages, **kwargs: b"%PDF-1.4 body")
+
         documents, trap = self._process(
             _raw_email("body-only", [], body="Order SO-77: 2 x Pads at 5.00")
         )
 
         self.assertEqual(len(documents), 1)
-        self.assertRegex(
-            documents.attachment_id.name, r"^Order confirmation SO-77\.(pdf|html)$"
-        )
+        self.assertEqual(documents.attachment_id.name, "Order confirmation SO-77.pdf")
+        self.assertEqual(documents.attachment_id.raw, b"%PDF-1.4 body")
+        trap.assert_jobs_count(1)
+
+    def test_a_body_that_cannot_be_printed_is_imported_as_html(self):
+        def fail(_self, pages, **kwargs):
+            raise OSError("the PDF engine did not start")
+
+        self._stub_pdf_printing(fail)
+
+        with self.assertLogs(
+            "odoo.addons.llamaindex_document_import.models.llamaindex_document",
+            "WARNING",
+        ):
+            documents, trap = self._process(
+                _raw_email("body-html", [], body="Order SO-77: 2 x Pads at 5.00")
+            )
+
+        self.assertEqual(len(documents), 1)
+        self.assertEqual(documents.attachment_id.name, "Order confirmation SO-77.html")
+        self.assertIn(b"Order SO-77: 2 x Pads at 5.00", documents.attachment_id.raw)
         trap.assert_jobs_count(1)
 
     def test_a_second_email_in_the_same_thread_makes_new_documents(self):

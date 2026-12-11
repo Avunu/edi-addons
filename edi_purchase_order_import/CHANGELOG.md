@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/Avunu/edi-addons/compare/edi_purchase_order_import-18.0.1.3.0...edi_purchase_order_import-18.0.1.3.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **edi_purchase_order_import:** remove the settings view left by the removed field ([#38](https://github.com/Avunu/edi-addons/issues/38)) ([1fce08b](https://github.com/Avunu/edi-addons/commit/1fce08be8201b6379ac7e04c2f6603bfbd7d4330))
+
 ## [1.3.0](https://github.com/Avunu/edi-addons/compare/edi_purchase_order_import-18.0.1.2.0...edi_purchase_order_import-18.0.1.3.0) (2026-12-01)
 
 

@@ -37,6 +37,15 @@ kept, so the modules that extend them only change a dependency.
   (`mail.thread.main.attachment`); for an imported order it is the copy of the source
   file, and the order's form shows it beside the order on a wide screen, as a vendor
   bill shows its scan. Other orders keep their usual form.
+- **Lines that cannot be order lines.** Before the order is created, a line with neither
+  a quantity nor a price (a note such as "York deliver") is dropped, with a note. A
+  purchase order line needs a product, so a part that matched no product, and that the
+  Product entity match's auto-create did not create, leaves the document for review with
+  a note naming the line.
+- **Part numbers of created products.** A product the import created (auto-create on the
+  Product entity match) gets the line's part number (the extracted Internal Reference)
+  as its Internal Reference and as the vendor's product code, so the vendor's next
+  document matches it exactly.
 - **`purchase.order.llamaindex_imported`**, _Imported_: whether a document import
   created the order. Not stored, and searchable.
 - **`purchase.order._llamaindex_document()`**, the document that created the order, and

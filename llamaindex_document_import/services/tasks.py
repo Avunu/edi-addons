@@ -67,6 +67,7 @@ NO_SOURCE_MESSAGE = "The document has no file to read."
 # Frappe's MandatoryError.
 REVIEW_ERRORS = (
     document_creator.DuplicateDocumentError,
+    document_creator.DraftReviewError,
     document_creator.TotalsMismatchError,
     pg_errors.NotNullViolation,
 )

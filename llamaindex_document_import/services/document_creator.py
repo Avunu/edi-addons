@@ -51,6 +51,12 @@ class DuplicateDocumentError(ValidationError):
     """An existing record has the same values for the rule's duplicate key fields."""
 
 
+class DraftReviewError(ValidationError):
+    """The target model's _llamaindex_prepare_draft() found that the draft cannot be
+    created as extracted. Its message is the review note.
+    """
+
+
 class TotalsMismatchError(ValidationError):
     """The extracted reconciliation total differs from the computed total beyond
     tolerance.
@@ -121,6 +127,10 @@ def create_draft_document(
         _apply_default_values(env, target_doctype, values, child_rows, default_values)
 
     vals = _create_values(env, target_doctype, values, child_rows)
+    notes = env[target_doctype]._llamaindex_prepare_draft(vals, extracted)
+    if notes:
+        resolution.notes.extend(notes)
+        resolution.needs_review = True
     if duplicate_key_fields:
         _check_duplicate(
             env, env[target_doctype].new(vals), resolution, duplicate_key_fields

@@ -52,7 +52,9 @@ extraction schema is built from the model's fields.
    a record already, the rule's duplicate key must not match an existing record, and the
    extracted total must match the computed one. Any of these goes to **Needs Review**,
    with nothing created. Otherwise the draft is created as the import user, and the
-   source file is attached to it.
+   source file is attached to it. When the record's model has a main attachment
+   (`mail.thread.main.attachment`, such as a vendor bill), the source file becomes it,
+   so a form that previews its main attachment shows the file beside it.
 6. **Confirm.** When the rule names a confirm method (such as `button_confirm`) and
    nothing was noted for review, it runs. A confirm that fails leaves the draft for
    review.
@@ -61,6 +63,11 @@ Every LlamaCloud step is paid, so each one is committed as soon as it is done, a
 id of a running LlamaCloud job is stored before it is waited for. A retry reads the job
 it already paid for instead of starting another. While LlamaCloud works, the queue job
 is postponed and runs again a few seconds later; no worker waits.
+
+## Reviewing a document
+
+On a wide screen the document's form shows its file beside it, as a vendor bill shows
+its scan: the file is the document's main attachment.
 
 ## Configuration
 

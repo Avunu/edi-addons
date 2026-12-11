@@ -122,6 +122,7 @@ class TestEmailIntake(TransactionCase):
         self.assertEqual(documents.attachment_id.raw, b"%PDF-1.4 body")
         trap.assert_jobs_count(1)
 
+<<<<<<< HEAD
     def test_a_body_that_cannot_be_printed_is_imported_as_html(self):
         def fail(_self, pages, **kwargs):
             raise OSError("the PDF engine did not start")
@@ -141,6 +142,8 @@ class TestEmailIntake(TransactionCase):
         self.assertIn(b"Order SO-77: 2 x Pads at 5.00", documents.attachment_id.raw)
         trap.assert_jobs_count(1)
 
+=======
+>>>>>>> 7162beb (fix(llamaindex_document_import): number emailed documents without a subject (#41))
     def test_emails_are_numbered_with_or_without_a_subject(self):
         # The gateway names a new record after the subject; a phone's photo email
         # often has none, which left the document unnamed and unsaveable.

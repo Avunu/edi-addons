@@ -7,6 +7,6 @@
   "import_from_email": "1.1.0",
   "import_preview": "1.0.0",
   "import_via_xberg": "1.0.0",
-  "llamaindex_document_import": "1.1.0",
-  "purchase_llamaindex_import": "1.1.0"
+  "llamaindex_document_import": "1.1.1",
+  "purchase_llamaindex_import": "1.1.1"
 }

@@ -136,7 +136,9 @@ class LlamaindexDocument(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", "New") == "New":
+            # An empty name too: the mail gateway names a record after the email's
+            # subject, and an email without one would leave the document unnamed.
+            if vals.get("name") in (None, False, "", "New"):
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("llamaindex.document") or "New"
                 )
@@ -148,6 +150,8 @@ class LlamaindexDocument(models.Model):
         gateway has posted them.
         """
         values = {
+            # Numbered by create(), not named after the subject as the gateway would.
+            "name": "New",
             "source": "email",
             "email_from": msg_dict.get("email_from") or False,
             "email_subject": (msg_dict.get("subject") or "")[:255] or False,

@@ -33,6 +33,10 @@ kept, so the modules that extend them only change a dependency.
   and identifier fields find nothing. When the document names a vendor that exists (its
   exact name), only that vendor's codes count. One product found is trusted, so the
   order can still be confirmed; more than one is left for review.
+- **The source file beside an imported order.** `purchase.order` gets a main attachment
+  (`mail.thread.main.attachment`); for an imported order it is the copy of the source
+  file, and the order's form shows it beside the order on a wide screen, as a vendor
+  bill shows its scan. Other orders keep their usual form.
 - **`purchase.order.llamaindex_imported`**, _Imported_: whether a document import
   created the order. Not stored, and searchable.
 - **`purchase.order._llamaindex_document()`**, the document that created the order, and

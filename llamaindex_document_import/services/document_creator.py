@@ -141,9 +141,15 @@ def attach_source_file(attachment: Any, target: Any) -> Any:
 
     The filestore keeps files by checksum, so the copy adds a row and no second file. It
     runs as superuser, so it works when the import user cannot read the document's
-    attachment.
+    attachment. When target has a main attachment (mail.thread.main.attachment, such as
+    a vendor bill), the copy becomes it, so a form that previews it shows the source.
     """
-    return attachment.sudo().copy({"res_model": target._name, "res_id": target.id})
+    copy = attachment.sudo().copy({"res_model": target._name, "res_id": target.id})
+    if "message_main_attachment_id" in target._fields:
+        target.sudo()._message_set_main_attachment_id(
+            copy, force=True, filter_xml=False
+        )
+    return copy
 
 
 def _parent_values(

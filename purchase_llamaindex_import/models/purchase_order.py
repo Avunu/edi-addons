@@ -30,7 +30,10 @@ class PurchaseOrder(models.Model):
     replaces, so the modules that extend them keep working.
     """
 
-    _inherit = "purchase.order"
+    # The main attachment: the source file of an imported order, shown beside its
+    # form.
+    _name = "purchase.order"
+    _inherit = ["mail.thread.main.attachment", "purchase.order"]
 
     llamaindex_imported = fields.Boolean(
         string="Imported",

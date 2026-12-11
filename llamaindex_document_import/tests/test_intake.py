@@ -83,6 +83,10 @@ class TestEmailIntake(TransactionCase):
         self.assertEqual(
             documents.attachment_id.mapped("name"), ["order.pdf", "packing.PDF"]
         )
+        for document in documents:
+            self.assertEqual(
+                document.message_main_attachment_id, document.attachment_id
+            )
         self.assertEqual(set(documents.mapped("state")), {"queued"})
         self.assertEqual(
             {email_normalize(sender) for sender in documents.mapped("email_from")},
@@ -294,6 +298,7 @@ class TestUploadIntake(TransactionCase):
             ],
         )
         self.assertFalse(document._llamaindex_sender())
+        self.assertEqual(document.message_main_attachment_id, attachment)
         trap.assert_jobs_count(1)
 
     def test_the_same_bytes_again_are_an_outbox_retry(self):

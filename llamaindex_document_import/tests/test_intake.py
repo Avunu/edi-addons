@@ -111,6 +111,25 @@ class TestEmailIntake(TransactionCase):
         )
         trap.assert_jobs_count(1)
 
+    def test_emails_are_numbered_with_or_without_a_subject(self):
+        # The gateway names a new record after the subject; a phone's photo email
+        # often has none, which left the document unnamed and unsaveable.
+        with trap_jobs():
+            self.env["mail.thread"].message_process(
+                False,
+                _raw_email("no-subject", [("scan.pdf", b"%PDF-1.4 scan")], subject=""),
+            )
+        unnamed = self.env["llamaindex.document"].search(
+            [("attachment_id.name", "=", "scan.pdf")]
+        )
+        named, _trap = self._process(
+            _raw_email("with-subject", [("order.pdf", b"%PDF-1.4 order")])
+        )
+
+        self.assertEqual(len(unnamed), 1)
+        for document in unnamed | named:
+            self.assertTrue(document.name.startswith("DOC/"), document.name)
+
     def test_a_second_email_in_the_same_thread_makes_new_documents(self):
         first, _trap = self._process(
             _raw_email("first", [("order.pdf", b"%PDF-1.4 one")])

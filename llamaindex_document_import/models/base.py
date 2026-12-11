@@ -25,6 +25,23 @@ class Base(models.AbstractModel):
         """
         return self.browse()
 
+    @api.model
+    def _llamaindex_prepare_draft(self, vals, extracted):
+        """Check or adjust the values a document import is about to create a record of
+        this model with, and return notes for review.
+
+        Called on the target model before the draft is created. Override it to drop
+        lines that cannot be created, or to raise
+        ``services.document_creator.DraftReviewError`` naming what is wrong: the import
+        keeps its message as a note and leaves the document for review.
+        Returned notes are added to the document's and flag it for review.
+
+        :param dict vals: the values for create(); lines are one2many create commands
+        :param dict extracted: the values LlamaCloud extracted
+        :return: a list of notes, empty when there is nothing to review
+        """
+        return []
+
     def _llamaindex_imported(self, document):
         """Called on the record a document import created, once the document is
         Completed or Needs Review.

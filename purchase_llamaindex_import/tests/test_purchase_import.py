@@ -138,7 +138,7 @@ class TestPurchaseImportNotice(TransactionCase):
                 "model_id": cls.env["ir.model"]._get_id("purchase.order"),
                 "classification_description": "A vendor's order confirmation",
                 "included_fields": "partner_id, partner_ref, order_line, "
-                "product_id, product_qty",
+                "product_id, product_qty, price_unit",
                 "duplicate_key_fields": "partner_id, partner_ref",
                 "confirm_method": "button_confirm",
             }
@@ -159,6 +159,7 @@ class TestPurchaseImportNotice(TransactionCase):
         subject=SUBJECT,
         vendor=VENDOR_NAME,
         lines=None,
+        expect_record=True,
     ):
         """Feed an inbound email through the mail gateway and run the import
         of its file; return the llamaindex.document."""
@@ -184,7 +185,8 @@ class TestPurchaseImportNotice(TransactionCase):
         if lines:
             data["order_line"] = lines
         self._import(document, data)
-        self.assertTrue(document.res_reference, document.resolution_notes)
+        if expect_record:
+            self.assertTrue(document.res_reference, document.resolution_notes)
         return document
 
     def _import(self, document, data):
@@ -851,6 +853,92 @@ class TestPurchaseImportNotice(TransactionCase):
             [(pads, 4)],
         )
         self.assertIn("product.product lookup", document.resolution_notes)
+
+    def _product_match(self, auto_create):
+        self.env["llamaindex.entity.match"].create(
+            {
+                "model_id": self.env["ir.model"]._get_id("product.product"),
+                "identifier_fields": "default_code, barcode",
+                "auto_create": auto_create,
+            }
+        )
+
+    def test_unknown_parts_are_created_with_their_part_numbers(self):
+        # A dealer's parts invoice: parts the shop never bought before, and a note
+        # line that is not a part.
+        self._product_match(auto_create=True)
+        document = self._receive_email(
+            41,
+            lines=[
+                {
+                    "product_id": "KIT,OIL COOLER",
+                    "default_code": "4955831CUM",
+                    "product_qty": 1,
+                    "price_unit": 540.19,
+                },
+                {
+                    "product_id": "SEAL,O RING",
+                    "default_code": "3678925CUM",
+                    "product_qty": 2,
+                    "price_unit": 5.83,
+                },
+                {"product_id": "York deliver"},
+            ],
+        )
+
+        order = document.res_reference
+        self.assertEqual(document.state, "needs_review")
+        self.assertEqual(order.state, "draft")
+        self.assertEqual(
+            order.order_line.mapped(
+                lambda line: (
+                    line.product_id.name,
+                    line.product_id.default_code,
+                    line.product_qty,
+                    line.price_unit,
+                )
+            ),
+            [
+                ("KIT,OIL COOLER", "4955831CUM", 1, 540.19),
+                ("SEAL,O RING", "3678925CUM", 2, 5.83),
+            ],
+        )
+        self.assertIn("Line 3 (York deliver) was dropped", document.resolution_notes)
+        seal = order.order_line[1].product_id
+        self.assertRecordValues(
+            seal.seller_ids,
+            [{"partner_id": self.vendor.id, "product_code": "3678925CUM"}],
+        )
+        # the next document from the vendor names the part by its number
+        self.assertEqual(
+            self.env["product.product"]._llamaindex_find(
+                "3678925cum", {"partner_id": VENDOR_NAME}
+            ),
+            seal,
+        )
+
+    def test_a_part_with_no_product_is_named_in_the_review_note(self):
+        self._product_match(auto_create=False)
+        document = self._receive_email(
+            42,
+            lines=[
+                {
+                    "product_id": "KIT,OIL COOLER",
+                    "default_code": "4955831CUM",
+                    "product_qty": 1,
+                    "price_unit": 540.19,
+                }
+            ],
+            expect_record=False,
+        )
+
+        self.assertEqual(document.state, "needs_review")
+        self.assertFalse(document.res_reference)
+        self.assertIn(
+            "No product for Line 1 (KIT,OIL COOLER)",
+            document.resolution_notes,
+        )
+        self.assertNotIn("No value for name", document.resolution_notes)
 
     # -- the settings of edi_purchase_order_import ------------------------------
 

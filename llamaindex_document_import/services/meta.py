@@ -66,8 +66,14 @@ class Meta:
     def __init__(self, env: Any, model_name: str):
         model = env[model_name]
         self.name = model_name
+        defaults = _defaults(model)
         self.fields = [
-            _docfield(env, field, parent_link=_is_parent_link(env, field))
+            _docfield(
+                env,
+                field,
+                parent_link=_is_parent_link(env, field),
+                has_default=name in defaults,
+            )
             for name, field in model._fields.items()
             if name not in _LOG_FIELDS
         ]
@@ -156,7 +162,25 @@ def _is_parent_link(env: Any, field: Any) -> bool:
     )
 
 
-def _docfield(env: Any, field: Any, *, parent_link: bool = False) -> DocField:
+def _defaults(model: Any) -> dict[str, Any]:
+    """The default values of model's required fields, as create() would apply them.
+
+    default_get() also reads the defaults of the fields a model inherits by delegation
+    (_inherits), such as a product variant's type, category and unit of measure, which
+    are defined on the product template.
+    """
+    required = [name for name, field in model._fields.items() if field.required]
+    if not required:
+        return {}
+    try:
+        return model.default_get(required)
+    except Exception:  # a default that needs a context the import does not have
+        return {}
+
+
+def _docfield(
+    env: Any, field: Any, *, parent_link: bool = False, has_default: bool = False
+) -> DocField:
     fieldtype = FIELDTYPES.get(field.type, field.type)
     options = None
     if fieldtype in ("Link", "Table"):
@@ -169,8 +193,12 @@ def _docfield(env: Any, field: Any, *, parent_link: bool = False) -> DocField:
         )
     # A field computed without being stored, or a related field, is read from elsewhere.
     # A one2many is never stored, and it is written through its lines, so it counts as
-    # writable unless it is read-only itself.
-    derived = not field.store and field.type != "one2many"
+    # writable unless it is read-only itself. A field inherited by delegation
+    # (_inherits, such as a product variant's name) is written through to the parent
+    # record, so it is writable too.
+    derived = not field.store and field.type != "one2many" and not field.inherited
+    # An inherited field's default and compute are those of the parent's field.
+    source = field.related_field if field.inherited else field
     return DocField(
         fieldname=field.name,
         fieldtype=fieldtype,
@@ -178,8 +206,15 @@ def _docfield(env: Any, field: Any, *, parent_link: bool = False) -> DocField:
         options=options or None,
         # A required field with a default does not need a value from the document, as
         # Frappe's reqd does not when a default fills it. Purchase order name ("New"),
-        # currency and date are such fields.
-        reqd=bool(field.required) and field.default is None,
+        # currency and date are such fields, and so are a product variant's type and
+        # unit of measure, whose defaults are on the product template. A stored compute
+        # fills its field (a template's purchase unit), and the link to a delegation
+        # parent (a variant's product template) is created with the record.
+        reqd=bool(field.required)
+        and source.default is None
+        and not has_default
+        and not (source.compute and source.store)
+        and not getattr(field, "delegate", False),
         read_only=bool(field.readonly) or derived or parent_link,
         search_index=bool(field.index),
     )

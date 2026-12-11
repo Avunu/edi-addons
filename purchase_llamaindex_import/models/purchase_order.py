@@ -1,7 +1,9 @@
 # Copyright 2026 Avunu LLC (avu.nu)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 import ast
+import json
 import re
+from collections.abc import Mapping
 
 from lxml import html as lxml_html
 from markupsafe import Markup
@@ -9,11 +11,21 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.tools import email_normalize
 
+from odoo.addons.llamaindex_document_import.services.document_creator import (
+    DraftReviewError,
+)
+
 NOTIFY_GROUP_PARAM = "purchase_llamaindex_import.notify_group_id"
 REPLY_ALLOWED_PARAM = "purchase_llamaindex_import.reply_allowed"
 NOTICE_SUBTYPE = "purchase_llamaindex_import.mt_edi_notice"
 _REPLY_PREFIX = re.compile(r"^\s*re\s*:", re.IGNORECASE)
 CONFIRMED_STATES = ("purchase", "done")
+# The extracted keys of a line that name its part: the product's title, and its
+# Internal Reference (the product entity match's identifier field).
+PART_NAME_KEY = "product_id"
+PART_NUMBER_KEY = "default_code"
+# How the entity resolver notes a product it created, with the product's id.
+_CREATED_PRODUCT = re.compile(r"created product\.product .*?\(#(\d+)\)")
 
 
 class PurchaseOrder(models.Model):
@@ -74,6 +86,118 @@ class PurchaseOrder(models.Model):
     # IMPORT
     # ------------------------------------------------------------
 
+    @api.model
+    def _llamaindex_prepare_draft(self, vals, extracted):
+        """Drop the lines that are not parts, and stop on a part with no product.
+
+        A line with neither a quantity nor a price (a note such as "York deliver")
+        is dropped, with a note. A purchase order line needs a product, so a line
+        whose part matched no product, and that auto-create did not create, stops
+        the import with a note naming the line, instead of the database's error.
+        """
+        notes = super()._llamaindex_prepare_draft(vals, extracted)
+        commands = vals.get("order_line") or []
+        rows = [
+            row
+            for row in (extracted.get("order_line") or [])
+            if isinstance(row, Mapping)
+        ]
+        aligned = len(rows) == len(commands)
+        kept, missing = [], []
+        for index, command in enumerate(commands, start=1):
+            line = command[2] if len(command) == 3 else None
+            if not isinstance(line, dict) or line.get("display_type"):
+                kept.append(command)
+                continue
+            label = self._llamaindex_line_label(
+                index, rows[index - 1] if aligned else {}
+            )
+            if not line.get("product_qty") and not line.get("price_unit"):
+                notes.append(
+                    self.env._(
+                        "%(line)s was dropped: it has no quantity or price.",
+                        line=label,
+                    )
+                )
+                continue
+            if not line.get("product_id"):
+                missing.append(label)
+            kept.append(command)
+        if missing:
+            raise DraftReviewError(
+                self.env._(
+                    "No product for %(lines)s, and a purchase order line needs one. "
+                    "Add the products (or turn on Auto-create in the Product entity "
+                    "match), then retry.",
+                    lines="; ".join(missing),
+                )
+            )
+        if commands:
+            vals["order_line"] = kept
+        return notes
+
+    @api.model
+    def _llamaindex_line_label(self, index, row):
+        """How a note names line ``index``: its number and the part it names."""
+        part = " ".join(
+            str(row.get(key)).strip()
+            for key in (PART_NUMBER_KEY, PART_NAME_KEY)
+            if row.get(key) and str(row.get(key)).strip()
+        )
+        if part:
+            return self.env._("Line %(index)s (%(part)s)", index=index, part=part)
+        return self.env._("Line %(index)s", index=index)
+
+    def _llamaindex_learn_part_numbers(self, document):
+        """Give each product the import created its part number, as its Internal
+        Reference and as this vendor's product code, so the vendor's next document
+        matches it exactly.
+
+        The resolver names the products it created in the document's notes. The part
+        number is the line's extracted Internal Reference, found by the product's
+        name, which auto-create took from the same line.
+        """
+        self.ensure_one()
+        created = {
+            int(product_id)
+            for product_id in _CREATED_PRODUCT.findall(document.resolution_notes or "")
+        }
+        if not created:
+            return
+        try:
+            data = json.loads(document.raw_extracted_json or "{}")
+        except ValueError:
+            return
+        numbers = {}
+        for row in data.get("order_line") or []:
+            if not isinstance(row, Mapping):
+                continue
+            name, number = row.get(PART_NAME_KEY), row.get(PART_NUMBER_KEY)
+            if isinstance(name, str) and isinstance(number, str) and number.strip():
+                numbers.setdefault(name.strip().lower(), number.strip())
+        vendor = self.partner_id.commercial_partner_id
+        for line in self.order_line:
+            product = line.product_id
+            number = product.id in created and numbers.get(
+                (product.name or "").strip().lower()
+            )
+            if not number:
+                continue
+            if not product.default_code:
+                product.default_code = number
+            if vendor and not product.seller_ids.filtered(
+                lambda info, vendor=vendor: info.partner_id == vendor
+            ):
+                self.env["product.supplierinfo"].create(
+                    {
+                        "partner_id": vendor.id,
+                        "product_tmpl_id": product.product_tmpl_id.id,
+                        "product_id": product.id,
+                        "product_code": number,
+                        "price": line.price_unit,
+                    }
+                )
+
     def _llamaindex_imported(self, document):
         """A document import created this order. The rule's confirm method
         (``button_confirm``) confirmed it when nothing needed review: that is
@@ -81,6 +205,7 @@ class PurchaseOrder(models.Model):
         gets a notice that it waits for review.
         """
         result = super()._llamaindex_imported(document)
+        self._llamaindex_learn_part_numbers(document)
         if self.state in CONFIRMED_STATES:
             self._edi_confirm_and_notify()
         else:

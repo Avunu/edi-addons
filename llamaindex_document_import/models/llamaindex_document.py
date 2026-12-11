@@ -51,7 +51,7 @@ class LlamaindexDocument(models.Model):
 
     _name = "llamaindex.document"
     _description = "Imported Document"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["mail.thread.main.attachment", "mail.activity.mixin"]
     _order = "id desc"
 
     name = fields.Char(required=True, readonly=True, copy=False, default="New")
@@ -140,7 +140,23 @@ class LlamaindexDocument(models.Model):
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("llamaindex.document") or "New"
                 )
-        return super().create(vals_list)
+        documents = super().create(vals_list)
+        documents.filtered("attachment_id")._llamaindex_show_file()
+        return documents
+
+    def write(self, vals):
+        result = super().write(vals)
+        if vals.get("attachment_id"):
+            self._llamaindex_show_file()
+        return result
+
+    def _llamaindex_show_file(self):
+        """Make each document's file its main attachment, which the form shows
+        beside it."""
+        for document in self:
+            document._message_set_main_attachment_id(
+                document.attachment_id, force=True, filter_xml=False
+            )
 
     @api.model
     def message_new(self, msg_dict, custom_values=None):

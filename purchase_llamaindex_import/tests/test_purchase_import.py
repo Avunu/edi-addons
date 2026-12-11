@@ -403,6 +403,21 @@ class TestPurchaseImportNotice(TransactionCase):
         self.assertEqual(self._inbox(self.manager, notice).notification_type, "inbox")
         self.assertFalse(self._all_mail_to(self.manager.partner_id))
 
+    def test_an_imported_order_shows_its_source_file(self):
+        document = self._receive_email(40)
+        order = document.res_reference
+
+        source = self.env["ir.attachment"].search(
+            [
+                ("res_model", "=", "purchase.order"),
+                ("res_id", "=", order.id),
+                ("checksum", "=", document.attachment_id.checksum),
+            ]
+        )
+        self.assertEqual(len(source), 1)
+        self.assertEqual(order.message_main_attachment_id, source)
+        self.assertTrue(order.llamaindex_imported)
+
     def test_order_without_email_origin(self):
         # e.g. created by hand
         order = self.env["purchase.order"].create({"partner_id": self.vendor.id})

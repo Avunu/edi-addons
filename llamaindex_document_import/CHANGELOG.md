@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/Avunu/edi-addons/compare/llamaindex_document_import-18.0.1.1.0...llamaindex_document_import-18.0.1.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **purchase_llamaindex_import:** create unknown parts, and name a part with no product ([#46](https://github.com/Avunu/edi-addons/issues/46)) ([ecf2810](https://github.com/Avunu/edi-addons/commit/ecf28103498706aa67a4e051504f516e8ad40117))
+
 ## [1.1.0](https://github.com/Avunu/edi-addons/compare/llamaindex_document_import-18.0.1.0.0...llamaindex_document_import-18.0.1.1.0) (2026-12-11)
 
 

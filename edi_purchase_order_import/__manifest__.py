@@ -4,7 +4,7 @@
     "name": "EDI Purchase Order Import",
     "summary": "Confirm purchase orders created from an inbound EDI/email import "
     "and tell people about them, with the notices of purchase_llamaindex_import.",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.3.1",
     "category": "Inventory/Purchase",
     "author": "Avunu LLC",
     "website": "https://github.com/Avunu/edi-addons",

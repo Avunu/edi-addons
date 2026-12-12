@@ -88,6 +88,10 @@ its scan: the file is the document's main attachment.
 - **`_llamaindex_find(value, source)`** on any model: return the records an extracted
   value names, for example by a vendor's product code. `source` holds every value
   extracted at the same level. The default finds nothing.
+- **`_llamaindex_prepare_draft(vals, extracted)`** on any model: called on the target
+  model before the draft is created, to adjust its values (such as dropping lines) and
+  return notes for review, or to raise `DraftReviewError`
+  (`services/document_creator.py`) with a note that leaves the document for review.
 - **`_llamaindex_imported(document)`** on any model: called on the record an import
   created, once the document is Completed or Needs Review, to follow up on it (a draft,
   or confirmed when the rule's confirm method ran). It runs in a savepoint: an error is

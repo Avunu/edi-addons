@@ -46,6 +46,11 @@ kept, so the modules that extend them only change a dependency.
   Product entity match) gets the line's part number (the extracted Internal Reference)
   as its Internal Reference and as the vendor's product code, so the vendor's next
   document matches it exactly.
+- **`product.template.llamaindex_document_id`**, _Created by Import_: the document whose
+  order created the product, set last, after its part number. A product the import found
+  is never marked. It shows on the product form for Document Import users, and an
+  automation rule can act on it: one that looks a new part up and fills in what the
+  vendor's line left out, for instance.
 - **`purchase.order.llamaindex_imported`**, _Imported_: whether a document import
   created the order. Not stored, and searchable.
 - **`purchase.order._llamaindex_document()`**, the document that created the order, and

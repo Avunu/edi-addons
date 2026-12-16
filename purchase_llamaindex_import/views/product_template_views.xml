@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Which import created a product: shown only on the products one did. -->
+    <record id="product_template_form_view" model="ir.ui.view">
+        <field
+            name="name"
+        >product.template.form.inherit.purchase.llamaindex.import</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field
+                    name="llamaindex_document_id"
+                    invisible="not llamaindex_document_id"
+                    groups="llamaindex_document_import.group_user"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

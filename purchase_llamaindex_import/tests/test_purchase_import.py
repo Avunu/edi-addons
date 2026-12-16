@@ -848,6 +848,8 @@ class TestPurchaseImportNotice(TransactionCase):
             [(pads, 4)],
         )
         self.assertIn("product.product lookup", document.resolution_notes)
+        # A product the shop had already is not one the import created.
+        self.assertFalse(pads.llamaindex_document_id)
 
     def _product_match(self, auto_create):
         self.env["llamaindex.entity.match"].create(
@@ -903,6 +905,10 @@ class TestPurchaseImportNotice(TransactionCase):
         self.assertRecordValues(
             seal.seller_ids,
             [{"partner_id": self.vendor.id, "product_code": "3678925CUM"}],
+        )
+        self.assertEqual(
+            order.order_line.product_id.product_tmpl_id.llamaindex_document_id,
+            document,
         )
         # the next document from the vendor names the part by its number
         self.assertEqual(

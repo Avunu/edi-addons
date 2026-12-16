@@ -149,7 +149,8 @@ class PurchaseOrder(models.Model):
         return self.env._("Line %(index)s", index=index)
 
     def _llamaindex_learn_part_numbers(self, document):
-        """Give each product the import created its part number, as its Internal
+        """Mark each product the import created with the document it came from
+        (``llamaindex_document_id``), and give it its part number, as its Internal
         Reference and as this vendor's product code, so the vendor's next document
         matches it exactly.
 
@@ -167,9 +168,9 @@ class PurchaseOrder(models.Model):
         try:
             data = json.loads(document.raw_extracted_json or "{}")
         except ValueError:
-            return
+            data = {}
         numbers = {}
-        for row in data.get("order_line") or []:
+        for row in (data if isinstance(data, Mapping) else {}).get("order_line") or []:
             if not isinstance(row, Mapping):
                 continue
             name, number = row.get(PART_NAME_KEY), row.get(PART_NUMBER_KEY)
@@ -197,6 +198,13 @@ class PurchaseOrder(models.Model):
                         "price": line.price_unit,
                     }
                 )
+        # Last, so an automation rule on the mark sees the part number too.
+        templates = self.order_line.product_id.filtered(
+            lambda product: product.id in created
+        ).product_tmpl_id
+        templates.filtered(lambda tmpl: not tmpl.llamaindex_document_id).write(
+            {"llamaindex_document_id": document.id}
+        )
 
     def _llamaindex_imported(self, document):
         """A document import created this order. The rule's confirm method

@@ -5,7 +5,7 @@
     "summary": "Tell people about purchase orders created from a vendor's order "
     "confirmation by LlamaIndex Document Import, and reply to the shop mailbox "
     "that forwarded it.",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Inventory/Purchase",
     "author": "Avunu LLC",
     "website": "https://github.com/Avunu/edi-addons",

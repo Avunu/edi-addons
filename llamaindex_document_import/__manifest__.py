@@ -5,7 +5,7 @@
     "summary": "Turn each document sent to one email address into a draft record: "
     "LlamaCloud classifies it, extracts its fields, and the matching rule "
     "names the model it becomes.",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Productivity/Documents",
     "author": "Avunu LLC",
     "website": "https://github.com/Avunu/edi-addons",

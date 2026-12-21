@@ -112,6 +112,7 @@ override-dependencies = [
     "odoo-addon-edi_sale_endpoint" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_endpoint" }
     "odoo-addon-edi_sale_input_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_input_oca" }
     "odoo-addon-edi_sale_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_oca" }
+    "odoo-addon-edi_sale_order_split_strategy" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_order_split_strategy" }
     "odoo-addon-edi_sale_stock_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_stock_oca" }
     "odoo-addon-edi_sale_ubl_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_ubl_oca" }
     "odoo-addon-edi_sale_ubl_output_oca" = { path = "../.odoo-nix/modules/edi-framework/edi_sale_ubl_output_oca" }

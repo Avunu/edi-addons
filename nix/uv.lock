@@ -2067,7 +2067,7 @@ requires-dist = [
 
 [[package]]
 name = "odoo-addon-purchase-llamaindex-import"
-version = "18.0.1.1.0.1"
+version = "18.0.1.1.0.2"
 source = { editable = "../purchase_llamaindex_import" }
 dependencies = [
     { name = "odoo" },

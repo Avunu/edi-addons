@@ -24,8 +24,9 @@ CONFIRMED_STATES = ("purchase", "done")
 # Internal Reference (the product entity match's identifier field).
 PART_NAME_KEY = "product_id"
 PART_NUMBER_KEY = "default_code"
-# How the entity resolver notes a product it created, with the product's id.
-_CREATED_PRODUCT = re.compile(r"created product\.product .*?\(#(\d+)\)")
+# How the entity resolver notes a product it created, with the product's id. The
+# product's name can hold a line break, when the vendor's line is printed on two.
+_CREATED_PRODUCT = re.compile(r"created product\.product .*?\(#(\d+)\)", re.DOTALL)
 
 
 class PurchaseOrder(models.Model):

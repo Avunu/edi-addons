@@ -57,6 +57,10 @@ class LlamaindexTestOrderLine(models.Model):
 class ResPartnerCategory(models.Model):
     _inherit = "res.partner.category"
 
+    # The lines that use the category, as purchase_stock's purchase_order_line_ids on
+    # product.product: the category is not the lines' parent.
+    test_line_ids = fields.One2many("llamaindex.test.order.line", "category_id")
+
     @api.model
     def _llamaindex_find(self, value, source):
         # A lookup of its own, as a vendor's product code would be: "CAT-<id>".

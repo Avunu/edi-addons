@@ -368,6 +368,21 @@ class TestPipeline(FakeOrderCase):
             properties={"identity_key": tasks._job_id(self.doc.id, 1)},
         )
 
+    def test_each_upload_has_an_external_id_of_its_own(self):
+        # LlamaCloud refuses the external id of a file it still holds.
+        backend = tasks.OdooPipelineBackend(self.env)
+        with mock.patch.object(
+            tasks.llama_client, "upload", return_value="dfl-1"
+        ) as upload:
+            backend.upload(self.doc, "test-key")
+            backend.upload(self.doc, "test-key")
+
+        first, second = (
+            call.kwargs["external_file_id"] for call in upload.call_args_list
+        )
+        self.assertNotEqual(first, second)
+        self.assertIn(f":ir.attachment:{self.doc.attachment_id.id}:", first)
+
     def test_retry_is_refused_once_a_record_exists(self):
         self._run()
         self.doc.state = "needs_review"

@@ -918,6 +918,34 @@ class TestPurchaseImportNotice(TransactionCase):
             seal,
         )
 
+    def test_a_part_named_on_two_lines_keeps_its_part_number(self):
+        # The name is printed on two lines, and the new product gets an Internal
+        # Reference of its own (as from a sequence): the vendor's number is kept as
+        # the vendor's product code.
+        self._product_match(auto_create=True)
+        self.env["llamaindex.entity.match"].search(
+            [("model", "=", "product.product")]
+        ).default_values = '{"default_code": "SEQ-00000004"}'
+        document = self._receive_email(
+            43,
+            lines=[
+                {
+                    "product_id": "MOTORS ()\n2019 Nissan Rogue",
+                    "default_code": "6552854",
+                    "product_qty": 1,
+                    "price_unit": 180.56,
+                }
+            ],
+        )
+
+        product = document.res_reference.order_line.product_id
+        self.assertEqual(product.default_code, "SEQ-00000004")
+        self.assertRecordValues(
+            product.seller_ids,
+            [{"partner_id": self.vendor.id, "product_code": "6552854"}],
+        )
+        self.assertEqual(product.product_tmpl_id.llamaindex_document_id, document)
+
     def test_a_part_with_no_product_is_named_in_the_review_note(self):
         self._product_match(auto_create=False)
         document = self._receive_email(

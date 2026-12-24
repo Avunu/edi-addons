@@ -22,6 +22,7 @@ import logging
 import os
 import tempfile
 import traceback
+import uuid
 from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import timedelta
@@ -234,6 +235,10 @@ class OdooPipelineBackend:
 
         The filestore names files by checksum, without an extension, and LlamaCloud
         reads the type from the file name.
+
+        LlamaCloud refuses (HTTP 400) an external id that a file it still holds has, and
+        it holds a file for days, so each upload gets an id of its own: a retry uploads
+        the attachment again.
         """
         attachment = doc.attachment_id.sudo()
         with tempfile.TemporaryDirectory() as folder:
@@ -243,7 +248,10 @@ class OdooPipelineBackend:
             return llama_client.upload(
                 api_key,
                 path,
-                external_file_id=f"{_database_uuid(doc.env)}:ir.attachment:{attachment.id}",
+                external_file_id=(
+                    f"{_database_uuid(doc.env)}:ir.attachment:{attachment.id}"
+                    f":{uuid.uuid4().hex}"
+                ),
             )
 
     def source_hash(self, doc: Any) -> str | None:

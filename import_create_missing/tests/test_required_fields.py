@@ -373,10 +373,8 @@ class TestProductRequiredFields(BaseCommon):
     def test_product_required_fields(self):
         if "product.product" not in self.env:
             self.skipTest("product is not installed")
-        specs = {
-            spec.name: spec
-            for spec in required_field_specs(self.env["product.product"])
-        }
+        product = self.env["product.product"]  # odools: noqa: OLS03001
+        specs = {spec.name: spec for spec in required_field_specs(product)}
         # Delegated from product.template, no default - the one field the
         # user genuinely has to map.
         self.assertIn("name", specs)
@@ -400,9 +398,8 @@ class TestProductRequiredFields(BaseCommon):
     def test_supplierinfo_required_fields_without_inverse(self):
         if "product.supplierinfo" not in self.env:
             self.skipTest("product is not installed")
-        names = required_field_names(
-            self.env["product.supplierinfo"], exclude=("product_tmpl_id",)
-        )
+        supplierinfo = self.env["product.supplierinfo"]  # odools: noqa: OLS03001
+        names = required_field_names(supplierinfo, exclude=("product_tmpl_id",))
         self.assertIn("partner_id", names)
         self.assertIn("price", names)
         self.assertNotIn("product_tmpl_id", names)
@@ -410,10 +407,8 @@ class TestProductRequiredFields(BaseCommon):
     def test_zero_default_is_a_default(self):
         if "product.supplierinfo" not in self.env:
             self.skipTest("product is not installed")
-        specs = {
-            spec.name: spec
-            for spec in required_field_specs(self.env["product.supplierinfo"])
-        }
+        supplierinfo = self.env["product.supplierinfo"]  # odools: noqa: OLS03001
+        specs = {spec.name: spec for spec in required_field_specs(supplierinfo)}
         # `price`/`min_qty` are required and default to 0.0 - a real
         # default Odoo will apply, not an absent one, so the user is never
         # nagged about them.

@@ -167,10 +167,10 @@ class BaseImportPdfTemplateLine(models.Model):
         self.ensure_one()
         if self.extraction_mode != "xberg" or not self.xberg_jsonpath:
             return False
-        template_fields = self.template_id._fields
-        sample = (
-            self.template_id.sample_data if "sample_data" in template_fields else False
-        )
+        sample = False
+        # A field of import_preview, which this module does not require.
+        if "sample_data" in self.template_id._fields:
+            sample = self.template_id.sample_data  # odools: noqa: OLS03028
         if not sample:
             return self.env._(
                 "Add a sample document on the template's Sample Data tab "
@@ -227,4 +227,5 @@ class BaseImportPdfTemplateLine(models.Model):
         `xberg_jsonpath` (never touching `pattern` itself) would not
         refresh the preview live.
         """
-        return super()._preview_depends() + ["xberg_jsonpath"]
+        # Called by import_preview alone, so super() is there whenever this runs.
+        return super()._preview_depends() + ["xberg_jsonpath"]  # odools: noqa: OLS03028

@@ -26,11 +26,11 @@ class TestExtractedValueOrdering(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         try:
-            cls.env["purchase.order"]
+            cls.env["purchase.order"]  # odools: noqa: OLS03001
         except KeyError:
             raise SkipTest("purchase is not installed") from None
         cls.vendor = cls.env["res.partner"].create({"name": "ENGINE TEST VENDOR"})
-        cls.product = cls.env["product.product"].create(
+        cls.product = cls.env["product.product"].create(  # odools: noqa: OLS03001
             {"name": "Test Part", "default_code": "ENGINE-TEST-1"}
         )
         ref = cls.env.ref

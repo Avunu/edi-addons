@@ -361,4 +361,6 @@ class BaseImportPdfTemplateLine(models.Model):
         change what THIS line itself extracts, but they do change what a
         search miss on it results in, so the live preview should still
         refresh when either changes."""
-        return super()._preview_depends() + ["create_missing", "create_value_ids"]
+        # Called by import_preview alone, so super() is there whenever this runs.
+        depends = super()._preview_depends()  # odools: noqa: OLS03028
+        return depends + ["create_missing", "create_value_ids"]

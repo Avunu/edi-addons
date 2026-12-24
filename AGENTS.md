@@ -24,9 +24,13 @@ them while you work, not after CI fails.
    `type(scope): subject`. Allowed types and scopes are in `committed.toml`; a scope is
    an addon's folder name. The commit hook checks them; never skip it with
    `--no-verify`.
-6. **Do not change versions or changelogs by hand.** release-please owns
-   `.release-please-manifest.json`, `CHANGELOG.md` and the version in each
-   `__manifest__.py`; its release pull request moves them.
+6. **Do not change versions, changelogs or migration folder names by hand.**
+   release-please owns `.release-please-manifest.json`, `CHANGELOG.md` and the version
+   in each `__manifest__.py`; its release pull request moves them. Put new migration
+   scripts in `migrations/next/`, in a pull request whose title makes a release (`fix`,
+   `feat`, `perf`): the release pull request renames it to the addon's version.
+   pr-policy refuses a new script in a folder that is already named for a version.
+   Projects follow `18.0-release`, which only a release moves.
 
 Files that start with `odoo-nix:managed` are generated: change them inside their
 `odoo-nix:local` region, or through the profile, then run `odoo-init --sync`

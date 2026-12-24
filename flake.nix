@@ -28,7 +28,7 @@
     # >>> odoo-nix: inputs (managed) >>>
     odoo-nix.url = "github:Avunu/odoo-nix/release";
     standards-profile = {
-      url = "github:Avunu/odoo-standards-profile/v1";
+      url = "github:Avunu/odoo-standards-profile/release";
       flake = false;
     };
     # <<< odoo-nix: inputs (managed) <<<

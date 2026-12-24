@@ -179,7 +179,10 @@ packages = []
 
 [tool.odoo-nix]
 schema = 1
-profile = "github:Avunu/odoo-standards-profile/v1"
+profile = "github:Avunu/odoo-standards-profile/release"
 
 [tool.odoo-nix.icons]
 src-icon = "assets/icons/edi-addons.png"
+
+[tool.odoo-nix.ports]
+to = ["19.0"]

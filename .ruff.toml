@@ -8,6 +8,7 @@ fix = true
 extend-select = ["B", "C90", "E501", "I", "UP"]
 extend-safe-fixes = ["UP008"]
 exclude = ["setup/*"]
+ignore = ["RUF012"]
 
 [format]
 exclude = ["setup/*"]

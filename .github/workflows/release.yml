@@ -4,6 +4,8 @@
 # Merging it tags each released addon `<addon>-18.0.x.y.z` and publishes its GitHub
 # release, which carries the addon's zip and wheel. An addon with no release yet gets one
 # for the version it has, at the head of 18.0.
+# The release PR also renames each released addon's `migrations/next` to its version, and
+# the CI App then moves `18.0-release`, which projects follow, to the release.
 name: release
 on:
   push:
@@ -22,9 +24,10 @@ jobs:
   release:
     permissions:
       contents: read
-    uses: Avunu/odoo-nix/.github/workflows/odoo-release-please.yml@2de0c9e8078f01dcd2ad98829dd4b440cc9c099e # v3.1.0
+    uses: Avunu/odoo-nix/.github/workflows/odoo-release-please.yml@de2046655123d9482113af364d663c030bb3ba91 # v3.8.1
     with:
       series-branch: "18.0"
+      release-branch: "18.0-release"
       runs-on: '["self-hosted","nixos"]'
       repackage: ${{ inputs.repackage || '' }}
       client-id: ${{ vars.AVUNU_CI_APP_ID }}

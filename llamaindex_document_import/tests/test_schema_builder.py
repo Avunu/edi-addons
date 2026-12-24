@@ -37,6 +37,18 @@ class TestMeta(FakeOrderCase):
             .read_only
         )
 
+    def test_a_link_with_a_one2many_back_to_the_lines_is_not_their_parent(self):
+        line = get_meta(self.env, "llamaindex.test.order.line")
+
+        self.assertFalse(line.get_field("category_id").read_only)
+        schema = schema_builder.build_json_schema_for_doctype(
+            self.env, ORDER, ["line_ids", "category_id", "price"]
+        )
+        self.assertEqual(
+            set(schema["properties"]["line_ids"]["items"]["properties"]),
+            {"category_id", "price"},
+        )
+
     def test_title_falls_back_to_the_id_when_the_model_has_no_stored_name(self):
         self.assertEqual(get_meta(self.env, ORDER).get_title_field(), "name")
         self.assertEqual(get_meta(self.env, "mail.followers").get_title_field(), "id")

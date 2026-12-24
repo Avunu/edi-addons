@@ -151,8 +151,16 @@ def _is_parent_link(env: Any, field: Any) -> bool:
 
     Frappe's child rows have no such field: the parent sets it when the line is created
     through the one2many.
+
+    A one2many alone does not make its comodel the parent: purchase_stock gives
+    product.product one over purchase.order.line.product_id, which is still a value to
+    extract. A line is deleted with its parent, so the parent link also cascades.
     """
-    if field.type != "many2one" or field.comodel_name not in env:
+    if (
+        field.type != "many2one"
+        or field.ondelete != "cascade"
+        or field.comodel_name not in env
+    ):
         return False
     return any(
         other.type == "one2many"

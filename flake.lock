@@ -497,11 +497,11 @@
     "oca-queue": {
       "flake": false,
       "locked": {
-        "lastModified": 1796646381,
-        "narHash": "sha256-vWJ1OWIGXF0gVP/JgilZaQpVQbwrdL9uF3PTXI8Dmm0=",
+        "lastModified": 1797371202,
+        "narHash": "sha256-hfapOwzwpxhvN3sjsgPWtEwfNUkO5oY7F4chTZ6XRcA=",
         "owner": "OCA",
         "repo": "queue",
-        "rev": "45bc009c6c213507a25d2ad0a26955ebd774bd43",
+        "rev": "e0f15457d97b55f10c3b5a7475ed831d255db2d0",
         "type": "github"
       },
       "original": {

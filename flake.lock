@@ -480,11 +480,11 @@
     "oca-edi-framework": {
       "flake": false,
       "locked": {
-        "lastModified": 1797233434,
-        "narHash": "sha256-iQ/mxUnHEyrf1PhDMSXl/dHh6rsKT7aGd4RcDKIUGUc=",
+        "lastModified": 1797374281,
+        "narHash": "sha256-RmLkk6+n70MlxmTVQLS9nCY4NbXx98e5Hlk0hgPcPiY=",
         "owner": "OCA",
         "repo": "edi-framework",
-        "rev": "64dbe8f1653ed0eaab0cb59b0567c8d2d3d6f4f7",
+        "rev": "2d45874499f807bb2a759f27d9a784cec98a0969",
         "type": "github"
       },
       "original": {

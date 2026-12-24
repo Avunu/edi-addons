@@ -169,6 +169,7 @@ packages = []
 [tool.uv.extra-build-dependencies]
 # >>> odoo-nix: sdist build deps (managed) >>>
 "docopt" = ["setuptools"]
+"gevent" = ["setuptools"]
 "llamaindex-edi" = ["setuptools"]
 "odoo" = ["setuptools"]
 "ofxparse" = ["setuptools"]

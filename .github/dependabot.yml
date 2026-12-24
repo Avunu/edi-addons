@@ -18,7 +18,7 @@ updates:
     # The caller pins move with the engine (`odoo-init --sync`).
     ignore:
       - dependency-name: "Avunu/odoo-nix/*"
-      - dependency-name: "Avunu/python-devops-nix/*"
+      - dependency-name: "Avunu/nix-devops/*"
     groups:
       actions:
         patterns: ["*"]

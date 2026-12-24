@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: Avunu/odoo-nix/.github/workflows/odoo-pr-policy.yml@3e4f05a4340370ce4a4883a3b3e339eebfe3bdc8 # v3.3.0
+    uses: Avunu/odoo-nix/.github/workflows/odoo-pr-policy.yml@de2046655123d9482113af364d663c030bb3ba91 # v3.8.1
     with:
       integration-branch: "19.0"
       runs-on: '["self-hosted","nixos"]'

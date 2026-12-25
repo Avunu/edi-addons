@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.1](https://github.com/Avunu/edi-addons/compare/llamaindex_document_import-18.0.1.1.0...llamaindex_document_import-18.0.1.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **llamaindex_document_import:** extract a line's product when purchase_stock is installed ([#61](https://github.com/Avunu/edi-addons/issues/61)) ([c0e8197](https://github.com/Avunu/edi-addons/commit/c0e8197156c0a4ffe10327022fc978952603562f))
+* **llamaindex_document_import:** let a retry upload again, and keep two-line part numbers ([#62](https://github.com/Avunu/edi-addons/issues/62)) ([78eea25](https://github.com/Avunu/edi-addons/commit/78eea25966caeb94a5900b0859198cce754864c3))
+* **purchase_llamaindex_import:** create unknown parts, and name a part with no product ([#46](https://github.com/Avunu/edi-addons/issues/46)) ([ecf2810](https://github.com/Avunu/edi-addons/commit/ecf28103498706aa67a4e051504f516e8ad40117))
+
 ## [1.1.0](https://github.com/Avunu/edi-addons/compare/llamaindex_document_import-18.0.1.0.0...llamaindex_document_import-18.0.1.1.0) (2026-12-11)
 
 

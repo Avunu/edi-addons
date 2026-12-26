@@ -17,7 +17,7 @@ jobs:
       pull-requests: write
       actions: write
       checks: read
-    uses: Avunu/odoo-nix/.github/workflows/odoo-deps.yml@de2046655123d9482113af364d663c030bb3ba91 # v3.8.1
+    uses: Avunu/odoo-nix/.github/workflows/odoo-deps.yml@87c39fd816fe2426f872468cc7a40d5d72b767e0 # v4.0.0
     with:
       shape: addons
       integration-branch: "19.0"

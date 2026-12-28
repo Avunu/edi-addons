@@ -1,9 +1,10 @@
 # Base Import From Email
 
-Three pieces that together let an inbound email drive `base_import_pdf_by_template`
-through the EDI framework's exchange-record pipeline instead of only a manually-uploaded
-PDF — for as many different senders and target document types as you configure, not just
-one:
+Lets an inbound email drive `base_import_pdf_by_template` through the EDI framework's
+exchange records, instead of only a manually uploaded PDF, for as many senders and
+target document types as you configure.
+
+It has three parts:
 
 1. Two `extraction_mode` options on `base.import.pdf.template` — `plaintext` and `html`
    — alongside the `pypdf` mode that ships with `base_import_pdf_by_template`. A

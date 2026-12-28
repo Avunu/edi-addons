@@ -1,117 +1,179 @@
+<!-- odoo-nix:begin header -->
+
+<div align="center">
+
+<img src="base_import_pdf_by_template_engine/static/description/icon.svg" width="80" alt="">
+
 # Avunu EDI addons
 
-These modules form a document import pipeline: they extend the OCA `base_import_pdf_by_template` module from [OCA/edi](https://github.com/OCA/edi) so that a PDF, an email body or a printed document can be turned into an Odoo record by a template of patterns, with a live preview while you write them. Emailed and printed documents come in through the EDI framework of [OCA/edi-framework](https://github.com/OCA/edi-framework). They are Odoo 18.0 modules built and maintained by [Avunu LLC](https://avunu.net) for our own client work, published for anyone to use.
+Turn PDFs, emails and printed documents into Odoo records
 
-## Modules
+[![CI](https://github.com/Avunu/edi-addons/actions/workflows/ci.yml/badge.svg?branch=18.0)](https://github.com/Avunu/edi-addons/actions/workflows/ci.yml)
+[![License: AGPL-3](https://img.shields.io/badge/license-AGPL--3-blue)](LICENSE)
+[![Odoo 18.0](https://img.shields.io/badge/Odoo-18.0-blue)](https://github.com/odoo/odoo/tree/18.0)
+[![Documentation](https://img.shields.io/badge/docs-docs.avunu.net-blue)](https://docs.avunu.net/edi-addons/)
 
-### Document import pipeline
+</div>
 
-Every other module here depends on `base_import_pdf_by_template_engine`, directly or through another module. `import_from_email` files each email under the EDI exchange type its alias names; `edi_import_router` takes emailed and printed documents into one inbox and lets TypeSafe pick the type.
+<!-- odoo-nix:end header -->
 
-| Module | What it does | Licence |
-| --- | --- | --- |
-| [`base_import_pdf_by_template_engine`](base_import_pdf_by_template_engine/README.md) | Two small extension points on the base module so other pattern engines and tooling can plug in without copying its methods; also fixes two table-extraction bugs | AGPL-3.0-or-later |
-| [`import_preview`](import_preview/README.md) | A persistent sample document per template and a live preview of what each line's pattern matches, right in the line dialog | AGPL-3.0-or-later |
-| [`import_via_xberg`](import_via_xberg/README.md) | An `xberg` extraction mode for structured (JSON) document parsing, plus optional JSONPath narrowing on template lines | AGPL-3.0-or-later |
-| [`import_create_missing`](import_create_missing/README.md) | Creates the linked document on the fly when a line's search finds nothing, filled from fixed values or from the same pattern matching the line uses | AGPL-3.0-or-later |
-| [`import_create_missing_xberg`](import_create_missing_xberg/README.md) | JSONPath narrowing for `import_create_missing` values on `xberg` templates; installs itself when both of its dependencies are present | AGPL-3.0-or-later |
-| [`import_from_email`](import_from_email/README.md) | Plain text and HTML extraction modes, a `mail.alias` entry point onto `edi.exchange.record`, and a generic template-driven EDI input processor | AGPL-3.0-or-later |
-| [`edi_import_router`](edi_import_router/README.md) | One inbox for emailed and printed documents: TypeSafe picks the EDI exchange type, and so the import template, for each one | AGPL-3.0-or-later |
+## Overview
 
-### LlamaIndex document import
+There are two ways to import a document here:
 
-A replacement for the pattern-template pipeline above, independent of it: LlamaCloud classifies and extracts each document, so no template is written per vendor.
+- **By template.** These addons extend OCA's `base_import_pdf_by_template`: a template of patterns reads the document, with a live preview while you write it. Every one of them builds on `base_import_pdf_by_template_engine`.
+- **With LlamaCloud.** `llamaindex_document_import` classifies and extracts each document, so there is no template to write per vendor.
 
-| Module | What it does | Licence |
-| --- | --- | --- |
-| [`llamaindex_document_import`](llamaindex_document_import/README.md) | One import address for every document: LlamaCloud classifies each one against plain-language rules and extracts the fields of the model its rule names, and the module matches linked records and creates a draft, confirmed when nothing needs review | AGPL-3.0-or-later |
+<!-- odoo-nix:begin addons -->
 
-### Purchase orders
+## Addons
 
-| Module | What it does | Licence |
-| --- | --- | --- |
-| [`purchase_llamaindex_import`](purchase_llamaindex_import/README.md) | Tells a group chosen in the Purchase settings about each purchase order `llamaindex_document_import` creates from a vendor's order confirmation, and answers the shop mailbox that forwarded it | AGPL-3.0-or-later |
-| `edi_purchase_order_import` | Confirms a purchase order as soon as `import_from_email`'s template processor creates it from an inbound document, with the notices of `purchase_llamaindex_import`, until the cut-over | AGPL-3.0-or-later |
+### [Base Import Pdf by Template - Engine](base_import_pdf_by_template_engine/README.md)
 
-Each module's README explains why it exists and how it works.
+`base_import_pdf_by_template_engine`
 
-## Branches
+Two small extension points on `base_import_pdf_by_template`'s models, factored out so a
+third-party module can plug in a different pattern language (JSONPath, ...) or build
+tooling around pattern matching (a live preview, ...) without overriding - and
+duplicating - whole methods from the base module.
 
-`develop` is the default branch and the one pull requests go to. Its code targets Odoo 18.0, the series named in `.odoo-series`. `18.0` follows `develop` automatically (a workflow fast-forwards it after every push) and is the branch to install or pin. When a newer Odoo series is maintained, it gets its own branch (`19.0`, …) and changes flow up to it from `develop`.
+### [EDI Import Router](edi_import_router/README.md)
 
-## Install
+`edi_import_router`
 
-Requires Odoo 18.0 and a PostgreSQL database. Pick the module or modules you want; each pulls in the modules it depends on (see below), and those must be on your `addons_path` first.
+One inbox for documents that reach Odoo by email or by printer. TypeSafe decides which
+`edi.exchange.type` each one is, and the document is filed under it like any other EDI
+input. Users never see TypeSafe named: the chatter notes, review reasons and labels say
+what Odoo decided ("Odoo is not confident enough (62%)").
 
-With a plain Odoo checkout, clone this repository on its `18.0` branch and add it to the addons path:
+### [EDI Purchase Order Import](edi_purchase_order_import/README.md)
+
+`edi_purchase_order_import`
+
+Confirms a purchase order as soon as an inbound EDI or email document of
+`import_from_email` creates it, and tells a chosen group that it arrived.
+
+### [Import Create Missing](import_create_missing/README.md)
+
+`import_create_missing`
+
+Adds a **Create New Document if Not Found** checkbox to a
+`base.import.pdf.template.line`, and a **New Document Values** table that appears once
+it's checked. When this line's search (Search field / Search subfield) misses, instead
+of leaving the line unresolved (the base module's own behaviour: fall back to
+`Fixed value`/`default_value`, or the raw extracted text), the missing document is
+created and linked - filled in from the New Document Values table.
+
+### [Import Create Missing - Xberg Bridge](import_create_missing_xberg/README.md)
+
+`import_create_missing_xberg`
+
+Adds a **JSONPath** field to `import_create_missing`'s New Document Values rows (and,
+recursively, to a nested one2many field's own Row Values rows), on a line whose template
+uses the `xberg` extraction mode - the same idea as `import_via_xberg`'s own
+`xberg_jsonpath` on the line itself, applied to each row instead.
+
+### [Import From Email](import_from_email/README.md)
+
+`import_from_email`
+
+Lets an inbound email drive `base_import_pdf_by_template` through the EDI framework's
+exchange records, instead of only a manually uploaded PDF, for as many senders and
+target document types as you configure.
+
+### [Import Preview](import_preview/README.md)
+
+`import_preview`
+
+A persistent reference sample per `base_import_pdf_by_template` template, and a live
+preview of what each line's pattern actually matches while you edit it - directly in the
+line dialog, without uploading a file or leaving the form.
+
+### [Import via Xberg](import_via_xberg/README.md)
+
+`import_via_xberg`
+
+Adds an `xberg` extraction mode to `base_import_pdf_by_template`, backed by the `xberg`
+Python library (the `xberg` PyPI package - prebuilt wheels, no Rust toolchain or Nix
+build required), and an optional JSONPath pre-filter on template lines for templates
+using that mode.
+
+### [LlamaIndex Document Import](llamaindex_document_import/README.md)
+
+`llamaindex_document_import`
+
+Turns each document sent to one email address into a draft Odoo record. LlamaCloud
+classifies the document against a list of rules, extracts the fields of the model the
+matching rule names, and the module matches what was extracted to existing records
+before it creates the draft. A clean draft can be confirmed straight away.
+
+### [Purchase LlamaIndex Import](purchase_llamaindex_import/README.md)
+
+`purchase_llamaindex_import`
+
+Tells people about a purchase order that `llamaindex_document_import` created from a
+vendor's order confirmation, and answers the shop mailbox that forwarded the vendor's
+email. Also provides the one shared way to post notices about such an order
+(`purchase.order._edi_post_notice()`), reused by other modules such as
+`repair_purchase_order_match`.
+
+<!-- odoo-nix:end addons -->
+
+<!-- odoo-nix:begin installation -->
+
+## Installation
+
+In a project built with [odoo-nix](https://github.com/Avunu/odoo-nix):
 
 ```sh
-git clone --branch 18.0 https://github.com/Avunu/edi-addons.git
-odoo-bin --addons-path=odoo/addons,/path/to/edi-addons,<your other addons paths> \
-  -d <database> -i <module> --stop-after-init
+odoo module add Avunu/edi-addons 18.0-release
 ```
 
-With [odoo-nix](https://github.com/Avunu/odoo-nix), add the repository from the dev shell. `odoo module add` accepts an `owner/repo` and a branch, adds it as a submodule, and the addons path is regenerated from the folders present (run `direnv reload` afterwards):
+Anywhere else, clone the repository and add it to your `addons_path`:
 
 ```sh
-odoo module add Avunu/edi-addons 18.0
+git clone --branch 18.0-release https://github.com/Avunu/edi-addons.git
 ```
 
-## Dependencies
+Each addon is also a zip and a wheel on the [releases page](https://github.com/Avunu/edi-addons/releases).
 
-Each module's `__manifest__.py` is the source of truth. Besides Odoo core modules (`mail`, and `purchase` for `purchase_llamaindex_import` and `edi_purchase_order_import`), the modules depend on the following. The OCA repositories listed are the 18.0 branches; clone the ones your chosen modules need, along with whatever those modules need in turn (their own manifests list it).
+The addons build on others from [OCA/edi](https://github.com/OCA/edi), [OCA/edi-framework](https://github.com/OCA/edi-framework) and [OCA/queue](https://github.com/OCA/queue). Each addon's `__manifest__.py` lists what it needs.
 
-| Module | Needs from OCA or others | Python packages |
-| --- | --- | --- |
-| `base_import_pdf_by_template_engine` | `base_import_pdf_by_template` ([OCA/edi](https://github.com/OCA/edi)) | none |
-| `import_preview` | `base_import_pdf_by_template_engine` (this repository) | none |
-| `import_via_xberg` | `base_import_pdf_by_template_engine` (this repository) | `jsonpath_ng`, `xberg` |
-| `import_create_missing` | `base_import_pdf_by_template_engine` (this repository) | none |
-| `import_create_missing_xberg` | `import_create_missing` and `import_via_xberg` (this repository) | none |
-| `import_from_email` | `base_import_pdf_by_template` ([OCA/edi](https://github.com/OCA/edi)), `edi_core_oca` ([OCA/edi-framework](https://github.com/OCA/edi-framework)), `base_import_pdf_by_template_engine` (this repository) | none |
-| `edi_import_router` | `queue_job` ([OCA/queue](https://github.com/OCA/queue)), `import_from_email` (this repository) | `typesafe_sdk`, `pypdf` |
-| `llamaindex_document_import` | `queue_job` ([OCA/queue](https://github.com/OCA/queue)) | `llamaindex-edi` ([Avunu/llamaindex-edi](https://github.com/Avunu/llamaindex-edi)) |
-| `purchase_llamaindex_import` | `llamaindex_document_import` (this repository) | none |
-| `edi_purchase_order_import` | `import_from_email` and `purchase_llamaindex_import` (this repository) | none |
+<!-- odoo-nix:end installation -->
 
-`xberg` ships prebuilt wheels for Linux and macOS (x86_64 and arm64), so installing it needs no Rust toolchain. `edi_import_router` also needs a TypeSafe API key, entered in Settings or set as `TYPESAFE_API_KEY`; see its README.
+<!-- odoo-nix:begin support -->
+
+## Support
+
+- Documentation: [docs.avunu.net/edi-addons/](https://docs.avunu.net/edi-addons/)
+- Bug reports and questions: [GitHub issues](https://github.com/Avunu/edi-addons/issues)
+- E-mail: <mail@avu.nu>
+
+<!-- odoo-nix:end support -->
+
+<!-- odoo-nix:begin development -->
 
 ## Development
 
-The repository carries its own development environment, built by [odoo-nix](https://github.com/Avunu/odoo-nix) in addons mode. OCB and the repositories these modules depend on are flake inputs pinned in `flake.lock`, and the Python environment is locked in `nix/`. You need Nix with flakes, and optionally direnv.
-
 ```sh
-git clone https://github.com/Avunu/edi-addons.git && cd edi-addons
-direnv allow                  # or: nix develop --no-pure-eval
-devenv up                     # PostgreSQL, Odoo and Mailpit
-odoo db provision             # a database with every module here installed
+direnv allow         # or: nix develop --no-pure-eval
+devenv up            # PostgreSQL, Odoo and Mailpit
+odoo db provision    # a database with every addon here installed
 odoo test base_import_pdf_by_template_engine
 ```
 
-After `nix flake update`, or when a module gains a `depends` or a Python requirement, run `odoo project relock` and commit `flake.lock` and `nix/`. A new dependency on another repository also needs its input and an `externalSources` entry in `flake.nix`. See odoo-nix's [A repository of addons](https://github.com/Avunu/odoo-nix/blob/main/docs/scaffolding/addons-repository.md).
+Pull requests go to `18.0`. The managed files, checks and release flow are described in the [standards documentation](https://docs.avunu.net/odoo-nix/docs/standards/).
 
-## Tests
+<!-- odoo-nix:end development -->
 
-Odoo runs a module's tests when you install or update it with `--test-enable`. Select a module's tests with a `--test-tags` filter and use a throwaway database:
+## Third-party material
 
-```sh
-odoo-bin -c odoo.conf -d <testdb> -i <module> \
-  --test-enable --test-tags /<module> --stop-after-init
-```
+`import_preview` includes `microlighter` 2.1.0 (MIT) in `static/lib/microlighter/`, with its license beside it.
 
-Notes from the module READMEs:
+<!-- odoo-nix:begin license -->
 
-- `import_preview`'s load-bearing test is `test_preview_updates_from_unsaved_parent_sample_data`: it drives the line dialog through `odoo.tests.Form` with an unsaved parent template and checks that the preview follows the template's in-memory sample data.
-- `import_via_xberg` runs a real extraction against a committed PDF fixture, `tests/data/sample_parts_invoice.pdf`, through the `xberg` library; there is no CLI or `PATH` dependency.
+## License
 
-Some tests are skipped unless an optional module is installed in the test database: one `base_import_pdf_by_template_engine` test class needs `purchase`, and a few `import_create_missing` tests need `product`.
+AGPL-3, Copyright (c) Avunu LLC → [LICENSE](LICENSE)
 
-## Licence
-
-Every module is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE), as its `__manifest__.py` also states (`AGPL-3`, Odoo's identifier for version 3).
-
-`import_preview` vendors `microlighter` 2.1.0 (MIT) under `static/lib/microlighter/`. It keeps its own licence, whose text sits next to the vendored files.
-
-## Provenance
-
-`base_import_pdf_by_template_engine`, `import_preview`, `import_via_xberg`, `import_create_missing`, `import_create_missing_xberg`, `import_from_email` and `edi_import_router` moved here, with their history, from [Avunu/avunu-odoo-addons](https://github.com/Avunu/avunu-odoo-addons) in November 2026, when Avunu split that repository into one repository per OCA area. `edi_purchase_order_import` was first developed in a private Avunu project and imported here.
+<!-- odoo-nix:end license -->

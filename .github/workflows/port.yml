@@ -36,7 +36,7 @@ jobs:
       (github.event.action == 'closed' || startsWith(github.event.label.name, 'port ')))
     permissions:
       contents: read
-    uses: Avunu/odoo-nix/.github/workflows/odoo-port.yml@87c39fd816fe2426f872468cc7a40d5d72b767e0 # v4.0.0
+    uses: Avunu/odoo-nix/.github/workflows/odoo-port.yml@9a8e85141e469dbcc4f4bbeb4befbe4f12cabcdf # v4.1.0
     with:
       pull-request: ${{ inputs.pull-request || github.event.pull_request.number || '' }}
       again: ${{ inputs.again || false }}

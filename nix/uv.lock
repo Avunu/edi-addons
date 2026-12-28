@@ -1812,7 +1812,7 @@ provides-extras = ["ldap"]
 
 [[package]]
 name = "odoo-addon-llamaindex-document-import"
-version = "19.0.1.0.0.5"
+version = "19.0.1.1.0"
 source = { editable = "../llamaindex_document_import" }
 dependencies = [
     { name = "llamaindex-edi" },
@@ -1829,7 +1829,7 @@ requires-dist = [
 
 [[package]]
 name = "odoo-addon-purchase-llamaindex-import"
-version = "19.0.1.0.0.4"
+version = "19.0.1.1.0"
 source = { editable = "../purchase_llamaindex_import" }
 dependencies = [
     { name = "odoo" },

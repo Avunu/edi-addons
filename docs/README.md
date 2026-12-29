@@ -16,42 +16,114 @@ documents come in through the EDI framework of
 built and maintained by [Avunu LLC](https://avunu.net) for our own client work,
 published for anyone to use.
 
-## Modules
+There are two ways to import a document.
 
-### Document import pipeline
+In the template pipeline, every addon depends on `base_import_pdf_by_template_engine`,
+directly or through another one. `import_from_email` files each email under the EDI
+exchange type its alias names; `edi_import_router` takes emailed and printed documents
+into one inbox and lets TypeSafe pick the type.
 
-Every other module here depends on `base_import_pdf_by_template_engine`, directly or
-through another module. `import_from_email` files each email under the EDI exchange type
-its alias names; `edi_import_router` takes emailed and printed documents into one inbox
-and lets TypeSafe pick the type.
+`llamaindex_document_import` replaces that pipeline: LlamaCloud classifies and extracts
+each document, so no template is written per vendor.
 
-| Module                                                                        | What it does                                                                                                                                                     | Licence           |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| [`base_import_pdf_by_template_engine`](base_import_pdf_by_template_engine.md) | Two small extension points on the base module so other pattern engines and tooling can plug in without copying its methods; also fixes two table-extraction bugs | AGPL-3.0-or-later |
-| [`import_preview`](import_preview.md)                                         | A persistent sample document per template and a live preview of what each line's pattern matches, right in the line dialog                                       | AGPL-3.0-or-later |
-| [`import_via_xberg`](import_via_xberg.md)                                     | An `xberg` extraction mode for structured (JSON) document parsing, plus optional JSONPath narrowing on template lines                                            | AGPL-3.0-or-later |
-| [`import_create_missing`](import_create_missing.md)                           | Creates the linked document on the fly when a line's search finds nothing, filled from fixed values or from the same pattern matching the line uses              | AGPL-3.0-or-later |
-| [`import_create_missing_xberg`](import_create_missing_xberg.md)               | JSONPath narrowing for `import_create_missing` values on `xberg` templates; installs itself when both of its dependencies are present                            | AGPL-3.0-or-later |
-| [`import_from_email`](import_from_email.md)                                   | Plain text and HTML extraction modes, a `mail.alias` entry point onto `edi.exchange.record`, and a generic template-driven EDI input processor                   | AGPL-3.0-or-later |
-| [`edi_import_router`](edi_import_router.md)                                   | One inbox for emailed and printed documents: TypeSafe picks the EDI exchange type, and so the import template, for each one                                      | AGPL-3.0-or-later |
+<!-- odoo-nix:begin addons -->
 
-### LlamaIndex document import
+<!-- prettier-ignore-start -->
 
-A replacement for the pattern-template pipeline above, independent of it: LlamaCloud
-classifies and extracts each document, so no template is written per vendor.
+## Addons
 
-| Module                                                        | What it does                                                                                                                                                                                                                                           | Licence           |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| [`llamaindex_document_import`](llamaindex_document_import.md) | One import address for every document: LlamaCloud classifies each one against plain-language rules and extracts the fields of the model its rule names, and the module matches linked records and creates a draft, confirmed when nothing needs review | AGPL-3.0-or-later |
+### [Base Import Pdf by Template - Engine](base_import_pdf_by_template_engine.md)
 
-### Purchase orders
+`base_import_pdf_by_template_engine`
 
-| Module                                                        | What it does                                                                                                                                                                                    | Licence           |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| [`purchase_llamaindex_import`](purchase_llamaindex_import.md) | Tells a group chosen in the Purchase settings about each purchase order `llamaindex_document_import` creates from a vendor's order confirmation, and answers the shop mailbox that forwarded it | AGPL-3.0-or-later |
-| `edi_purchase_order_import`                                   | Confirms a purchase order as soon as `import_from_email`'s template processor creates it from an inbound document, with the notices of `purchase_llamaindex_import`, until the cut-over         | AGPL-3.0-or-later |
+Two small extension points on `base_import_pdf_by_template`'s models, factored out so a
+third-party module can plug in a different pattern language (JSONPath, ...) or build
+tooling around pattern matching (a live preview, ...) without overriding - and
+duplicating - whole methods from the base module.
 
-Each module's README explains why it exists and how it works.
+### [EDI Import Router](edi_import_router.md)
+
+`edi_import_router`
+
+One inbox for documents that reach Odoo by email or by printer. TypeSafe decides which
+`edi.exchange.type` each one is, and the document is filed under it like any other EDI
+input. Users never see TypeSafe named: the chatter notes, review reasons and labels say
+what Odoo decided ("Odoo is not confident enough (62%)").
+
+### [EDI Purchase Order Import](edi_purchase_order_import.md)
+
+`edi_purchase_order_import`
+
+Confirms a purchase order as soon as an inbound EDI or email document of
+`import_from_email` creates it, and tells a chosen group that it arrived.
+
+### [Import Create Missing](import_create_missing.md)
+
+`import_create_missing`
+
+Adds a **Create New Document if Not Found** checkbox to a
+`base.import.pdf.template.line`, and a **New Document Values** table that appears once
+it's checked. When this line's search (Search field / Search subfield) misses, instead
+of leaving the line unresolved (the base module's own behaviour: fall back to
+`Fixed value`/`default_value`, or the raw extracted text), the missing document is
+created and linked - filled in from the New Document Values table.
+
+### [Import Create Missing - Xberg Bridge](import_create_missing_xberg.md)
+
+`import_create_missing_xberg`
+
+Adds a **JSONPath** field to `import_create_missing`'s New Document Values rows (and,
+recursively, to a nested one2many field's own Row Values rows), on a line whose template
+uses the `xberg` extraction mode - the same idea as `import_via_xberg`'s own
+`xberg_jsonpath` on the line itself, applied to each row instead.
+
+### [Import From Email](import_from_email.md)
+
+`import_from_email`
+
+Lets an inbound email drive `base_import_pdf_by_template` through the EDI framework's
+exchange records, instead of only a manually uploaded PDF, for as many senders and
+target document types as you configure.
+
+### [Import Preview](import_preview.md)
+
+`import_preview`
+
+A persistent reference sample per `base_import_pdf_by_template` template, and a live
+preview of what each line's pattern actually matches while you edit it - directly in the
+line dialog, without uploading a file or leaving the form.
+
+### [Import via Xberg](import_via_xberg.md)
+
+`import_via_xberg`
+
+Adds an `xberg` extraction mode to `base_import_pdf_by_template`, backed by the `xberg`
+Python library (the `xberg` PyPI package - prebuilt wheels, no Rust toolchain or Nix
+build required), and an optional JSONPath pre-filter on template lines for templates
+using that mode.
+
+### [LlamaIndex Document Import](llamaindex_document_import.md)
+
+`llamaindex_document_import`
+
+Turns each document sent to one email address into a draft Odoo record. LlamaCloud
+classifies the document against a list of rules, extracts the fields of the model the
+matching rule names, and the module matches what was extracted to existing records
+before it creates the draft. A clean draft can be confirmed straight away.
+
+### [Purchase LlamaIndex Import](purchase_llamaindex_import.md)
+
+`purchase_llamaindex_import`
+
+Tells people about a purchase order that `llamaindex_document_import` created from a
+vendor's order confirmation, and answers the shop mailbox that forwarded the vendor's
+email. Also provides the one shared way to post notices about such an order
+(`purchase.order._edi_post_notice()`), reused by other modules such as
+`repair_purchase_order_match`.
+
+<!-- prettier-ignore-end -->
+
+<!-- odoo-nix:end addons -->
 
 ## Branches
 

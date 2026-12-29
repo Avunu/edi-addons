@@ -12,16 +12,36 @@ extracts the fields of the model its rule names, so no template is written per v
 This branch holds the Odoo 19.0 modules, built and maintained by
 [Avunu LLC](https://avunu.net) for our own client work, published for anyone to use.
 
-## Modules
+The repository's other addons are on the `18.0` branch only.
 
-| Module                                                        | What it does                                                                                                                                                                                                                                           | Licence           |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| [`llamaindex_document_import`](llamaindex_document_import.md) | One import address for every document: LlamaCloud classifies each one against plain-language rules and extracts the fields of the model its rule names, and the module matches linked records and creates a draft, confirmed when nothing needs review | AGPL-3.0-or-later |
-| [`purchase_llamaindex_import`](purchase_llamaindex_import.md) | Tells a group chosen in the Purchase settings about each purchase order `llamaindex_document_import` creates from a vendor's order confirmation, and answers the shop mailbox that forwarded it                                                        | AGPL-3.0-or-later |
+<!-- odoo-nix:begin addons -->
 
-Each module's README explains why it exists and how it works. The pattern-template
-modules of the `18.0` branch (`base_import_pdf_by_template_engine`, `import_from_email`
-and the modules built on them) are not ported to 19.0.
+<!-- prettier-ignore-start -->
+
+## Addons
+
+### [LlamaIndex Document Import](llamaindex_document_import.md)
+
+`llamaindex_document_import`
+
+Turns each document sent to one email address into a draft Odoo record. LlamaCloud
+classifies the document against a list of rules, extracts the fields of the model the
+matching rule names, and the module matches what was extracted to existing records
+before it creates the draft. A clean draft can be confirmed straight away.
+
+### [Purchase LlamaIndex Import](purchase_llamaindex_import.md)
+
+`purchase_llamaindex_import`
+
+Tells people about a purchase order that `llamaindex_document_import` created from a
+vendor's order confirmation, and answers the shop mailbox that forwarded the vendor's
+email. Also provides the one shared way to post notices about such an order
+(`purchase.order._edi_post_notice()`), reused by other modules such as
+`repair_purchase_order_match`.
+
+<!-- prettier-ignore-end -->
+
+<!-- odoo-nix:end addons -->
 
 ## Branches
 

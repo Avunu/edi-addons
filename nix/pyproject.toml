@@ -91,3 +91,7 @@ profile = "github:Avunu/odoo-standards-profile/release"
 
 [tool.odoo-nix.icons]
 src-icon = "assets/icons/edi-addons.png"
+
+[tool.odoo-nix.readme]
+title = "Avunu EDI addons"
+tagline = "Turn PDFs, emails and printed documents into Odoo records"

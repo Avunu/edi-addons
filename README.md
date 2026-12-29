@@ -1,78 +1,102 @@
+<!-- odoo-nix:begin header -->
+
+<div align="center">
+
+<img src="llamaindex_document_import/static/description/icon.svg" width="80" alt="">
+
 # Avunu EDI addons
 
-These modules turn a document sent to one email address, uploaded or printed into a draft Odoo record: LlamaCloud classifies each document against plain-language rules and extracts the fields of the model its rule names, so no template is written per vendor. This branch holds the Odoo 19.0 modules, built and maintained by [Avunu LLC](https://avunu.net) for our own client work, published for anyone to use.
+Turn PDFs, emails and printed documents into Odoo records
 
-## Modules
+[![CI](https://github.com/Avunu/edi-addons/actions/workflows/ci.yml/badge.svg?branch=19.0)](https://github.com/Avunu/edi-addons/actions/workflows/ci.yml)
+[![License: AGPL-3](https://img.shields.io/badge/license-AGPL--3-blue)](LICENSE)
+[![Odoo 19.0](https://img.shields.io/badge/Odoo-19.0-blue)](https://github.com/odoo/odoo/tree/19.0)
+[![Documentation](https://img.shields.io/badge/docs-docs.avunu.net-blue)](https://docs.avunu.net/edi-addons/)
 
-| Module | What it does | Licence |
-| --- | --- | --- |
-| [`llamaindex_document_import`](llamaindex_document_import/README.md) | One import address for every document: LlamaCloud classifies each one against plain-language rules and extracts the fields of the model its rule names, and the module matches linked records and creates a draft, confirmed when nothing needs review | AGPL-3.0-or-later |
-| [`purchase_llamaindex_import`](purchase_llamaindex_import/README.md) | Tells a group chosen in the Purchase settings about each purchase order `llamaindex_document_import` creates from a vendor's order confirmation, and answers the shop mailbox that forwarded it | AGPL-3.0-or-later |
+</div>
 
-Each module's README explains why it exists and how it works. The pattern-template modules of the `18.0` branch (`base_import_pdf_by_template_engine`, `import_from_email` and the modules built on them) are not ported to 19.0.
+<!-- odoo-nix:end header -->
 
-## Branches
+## Overview
 
-Each Odoo series has its own branch, and pull requests go to the series they are for: `19.0` for these modules, `18.0` for the Odoo 18.0 ones. A release is a tag, `<module>-19.0.x.y.z`, with the module's zip and wheel attached to its GitHub release.
+`llamaindex_document_import` uses LlamaCloud to classify and extract each document, so there is no template to write per vendor.
 
-## Install
+<!-- odoo-nix:begin addons -->
 
-Requires Odoo 19.0 and a PostgreSQL database. Pick the module or modules you want; each pulls in the modules it depends on (see below), and those must be on your `addons_path` first.
+## Addons
 
-With a plain Odoo checkout, clone this repository on its `19.0` branch and add it to the addons path:
+### [LlamaIndex Document Import](llamaindex_document_import/README.md)
+
+`llamaindex_document_import`
+
+Turns each document sent to one email address into a draft Odoo record. LlamaCloud
+classifies the document against a list of rules, extracts the fields of the model the
+matching rule names, and the module matches what was extracted to existing records
+before it creates the draft. A clean draft can be confirmed straight away.
+
+### [Purchase LlamaIndex Import](purchase_llamaindex_import/README.md)
+
+`purchase_llamaindex_import`
+
+Tells people about a purchase order that `llamaindex_document_import` created from a
+vendor's order confirmation, and answers the shop mailbox that forwarded the vendor's
+email. Also provides the one shared way to post notices about such an order
+(`purchase.order._edi_post_notice()`), reused by other modules such as
+`repair_purchase_order_match`.
+
+<!-- odoo-nix:end addons -->
+
+<!-- odoo-nix:begin installation -->
+
+## Installation
+
+In a project built with [odoo-nix](https://github.com/Avunu/odoo-nix):
 
 ```sh
-git clone --branch 19.0 https://github.com/Avunu/edi-addons.git
-odoo-bin --addons-path=odoo/addons,/path/to/edi-addons,<your other addons paths> \
-  -d <database> -i <module> --stop-after-init
+odoo module add Avunu/edi-addons 19.0-release
 ```
 
-With [odoo-nix](https://github.com/Avunu/odoo-nix), add the repository from the dev shell. `odoo module add` accepts an `owner/repo` and a branch, adds it as a submodule, and the addons path is regenerated from the folders present (run `direnv reload` afterwards):
+Anywhere else, clone the repository and add it to your `addons_path`:
 
 ```sh
-odoo module add Avunu/edi-addons 19.0
+git clone --branch 19.0-release https://github.com/Avunu/edi-addons.git
 ```
 
-## Dependencies
+Each addon is also a zip and a wheel on the [releases page](https://github.com/Avunu/edi-addons/releases).
 
-Each module's `__manifest__.py` is the source of truth. Besides Odoo core modules (`mail`, and `purchase` for `purchase_llamaindex_import`), the modules depend on the following.
+The addons build on others from [OCA/queue](https://github.com/OCA/queue). Each addon's `__manifest__.py` lists what it needs.
 
-| Module | Needs from OCA or others | Python packages |
-| --- | --- | --- |
-| `llamaindex_document_import` | `queue_job` ([OCA/queue](https://github.com/OCA/queue), 19.0) | `llamaindex-edi` ([Avunu/llamaindex-edi](https://github.com/Avunu/llamaindex-edi)) |
-| `purchase_llamaindex_import` | `llamaindex_document_import` (this repository) | none |
+<!-- odoo-nix:end installation -->
 
-`llamaindex-edi` is not on PyPI yet: install it from its release tag, as `nix/pyproject.toml` does (`llamaindex-edi @ git+https://github.com/Avunu/llamaindex-edi@v0.4.0`). The import needs a LlamaCloud API key, entered in Settings, and outbound HTTPS to `api.cloud.llamaindex.ai`.
+<!-- odoo-nix:begin support -->
+
+## Support
+
+- Documentation: [docs.avunu.net/edi-addons/](https://docs.avunu.net/edi-addons/)
+- Bug reports and questions: [GitHub issues](https://github.com/Avunu/edi-addons/issues)
+- E-mail: <mail@avu.nu>
+
+<!-- odoo-nix:end support -->
+
+<!-- odoo-nix:begin development -->
 
 ## Development
 
-The repository carries its own development environment, built by [odoo-nix](https://github.com/Avunu/odoo-nix) in addons mode. OCB and the repositories these modules depend on are flake inputs pinned in `flake.lock`, and the Python environment is locked in `nix/`. You need Nix with flakes, and optionally direnv.
-
 ```sh
-git clone --branch 19.0 https://github.com/Avunu/edi-addons.git && cd edi-addons
-direnv allow                  # or: nix develop --no-pure-eval
-devenv up                     # PostgreSQL, Odoo and Mailpit
-odoo db provision             # a database with every module here installed
+direnv allow         # or: nix develop --no-pure-eval
+devenv up            # PostgreSQL, Odoo and Mailpit
+odoo db provision    # a database with every addon here installed
 odoo test llamaindex_document_import
 ```
 
-After `nix flake update`, or when a module gains a `depends` or a Python requirement, run `odoo project relock` and commit `flake.lock` and `nix/`. A new dependency on another repository also needs its input and an `externalSources` entry in `flake.nix`. See odoo-nix's [A repository of addons](https://github.com/Avunu/odoo-nix/blob/main/docs/scaffolding/addons-repository.md).
+Pull requests go to `19.0`. The managed files, checks and release flow are described in the [standards documentation](https://docs.avunu.net/odoo-nix/docs/standards/).
 
-## Tests
+<!-- odoo-nix:end development -->
 
-Odoo runs a module's tests when you install or update it with `--test-enable`. Select a module's tests with a `--test-tags` filter and use a throwaway database:
+<!-- odoo-nix:begin license -->
 
-```sh
-odoo-bin -c odoo.conf -d <testdb> -i <module> \
-  --test-enable --test-tags /<module> --stop-after-init
-```
+## License
 
-LlamaCloud is mocked in every test, so none needs an API key or network access. `odoo-nix gate test` runs them all, as CI does.
+AGPL-3, Copyright (c) Avunu LLC → [LICENSE](LICENSE)
 
-## Licence
-
-Every module is licensed under the [GNU Affero General Public License v3.0 or later](https://github.com/Avunu/edi-addons/blob/19.0/LICENSE), as its `__manifest__.py` also states (`AGPL-3`, Odoo's identifier for version 3).
-
-## Provenance
-
-`llamaindex_document_import` and `purchase_llamaindex_import` were written for 18.0 in this repository and ported to 19.0. `llamaindex_document_import` is the Odoo port of the Frappe app [`Avunu/llamaindex_document_import`](https://github.com/Avunu/llamaindex_document_import).
+<!-- odoo-nix:end license -->

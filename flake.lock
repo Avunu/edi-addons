@@ -598,11 +598,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798321892,
-        "narHash": "sha256-4x91oSK6MOIzYZiHe9iE0bzoeVDKTQA4hJ4fqW4I+xY=",
+        "lastModified": 1798498899,
+        "narHash": "sha256-L0HPY3F6HNKlJ4KgRQ2PogDL7JTQOcm1r8RGQDGcWNk=",
         "owner": "Avunu",
         "repo": "odoo-nix",
-        "rev": "87c39fd816fe2426f872468cc7a40d5d72b767e0",
+        "rev": "9a8e85141e469dbcc4f4bbeb4befbe4f12cabcdf",
         "type": "github"
       },
       "original": {
